@@ -710,6 +710,133 @@
     font-weight: normal;
   }
 
+
+  #map-toggle {
+    position: absolute;
+    left: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 35;
+    width: 116px;
+    height: 76px;
+    padding: 0;
+    border: 4px solid #111;
+    box-shadow: 0 5px 0 #111, inset 0 2px 0 rgba(255,255,255,0.22);
+    background: #1b2836;
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  #map-toggle:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #111;
+  }
+  #map-toggle canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .map-badge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(17, 19, 24, 0.88);
+    color: #ffe066;
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 4px;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  #map-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 70;
+    padding: 14px;
+  }
+  .map-card {
+    background: #252830;
+    border: 5px solid #111;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.75), inset 0 4px 0 rgba(255,255,255,0.14);
+    width: min(94vw, 620px);
+    overflow: hidden;
+  }
+  .map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #1b1d24;
+    border-bottom: 4px solid #111;
+  }
+  .map-header h2 {
+    margin: 0;
+    color: #ffe066;
+    font-size: clamp(16px, 2.8vw, 21px);
+    text-shadow: 2px 2px 0 #000;
+  }
+  #btn-close-map {
+    background: #e74c3c;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 14px;
+    padding: 5px 11px;
+    cursor: pointer;
+  }
+  .map-zones {
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .zone-card {
+    background: #1a1c22;
+    border: 3px solid #3a3f4a;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-pixel);
+    color: #fff;
+  }
+  .zone-card.active {
+    border-color: #2ecc71;
+    box-shadow: inset 0 0 0 2px rgba(46, 204, 113, 0.35);
+  }
+  .zone-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffe066;
+  }
+  .zone-desc {
+    font-size: 12px;
+    color: #cfd6e0;
+    line-height: 1.5;
+  }
+  .zone-tag {
+    font-size: 11px;
+    font-weight: bold;
+    color: #7bed9f;
+  }
+  @media (max-width: 760px) {
+    #map-toggle {
+      width: 88px;
+      height: 58px;
+      bottom: max(86px, calc(env(safe-area-inset-bottom) + 74px));
+    }
+  }
+
   #btn-continue:active {
     transform: translateY(3px);
     box-shadow: 0 2px 0 #111;
@@ -842,13 +969,42 @@
     </div>
   </div>
 
+
+  <!-- Mapa w lewym dolnym rogu -->
+  <button id="map-toggle" title="Otwórz mapę łowisk">
+    <canvas id="minimapCanvas" width="116" height="76"></canvas>
+    <div class="map-badge">MAPA</div>
+  </button>
+
+  <!-- Modal wyboru łowiska -->
+  <div id="map-modal">
+    <div class="map-card">
+      <div class="map-header">
+        <h2>MAPA ŁOWISK</h2>
+        <button id="btn-close-map">ZAMKNIJ</button>
+      </div>
+      <div class="map-zones">
+        <button class="zone-card active" data-zone="lake">
+          <div class="zone-title">🏞️ Letnie Jezioro</div>
+          <div class="zone-desc">Klasyczny brzeg, pełna wędka i kołowrotek. Spokojne brania.</div>
+          <div class="zone-tag" id="zone-tag-lake">AKTYWNE ŁOWISKO</div>
+        </button>
+        <button class="zone-card" data-zone="ice">
+          <div class="zone-title">❄️ Łowienie Podlodowe</div>
+          <div class="zone-desc">Gruba tafla lodu, przerębel i krótka wędka podlodowa.</div>
+          <div class="zone-tag" id="zone-tag-ice">PRZEJDŹ NA LÓD</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Indeks ryb -->
   <div id="index-modal">
     <div class="index-card">
       <div class="index-header">
         <div>
           <h2>INDEKS RYB</h2>
-          <div id="index-progress" class="index-progress">Odkryto: 0 / 9</div>
+          <div id="index-progress" class="index-progress">Odkryto: 0 / 15</div>
         </div>
         <button id="btn-close-index">ZAMKNIJ</button>
       </div>
@@ -874,7 +1030,7 @@
       bellyColor: '#f2f6fa',
       finColor: '#b8c4ce',
       stripeColor: '#6f899e',
-      chance: 0.16
+      chance: 0.11
     },
     {
       name: 'Płoć',
@@ -887,7 +1043,20 @@
       bellyColor: '#e6ecf0',
       finColor: '#c94338',
       stripeColor: '#566b7d',
-      chance: 0.17
+      chance: 0.11
+    },
+    {
+      name: 'Wzdręga',
+      minLen: 15, maxLen: 36,
+      minWeight: 0.1, maxWeight: 0.9,
+      strength: 0.65,
+      basePoints: 90,
+      startDist: 10,
+      bodyColor: '#8d9e64',
+      bellyColor: '#ebe8d5',
+      finColor: '#e03c28',
+      stripeColor: '#687846',
+      chance: 0.09
     },
     {
       name: 'Karaś',
@@ -900,7 +1069,7 @@
       bellyColor: '#f0d892',
       finColor: '#a66d2b',
       stripeColor: '#8c5e22',
-      chance: 0.15
+      chance: 0.09
     },
     {
       name: 'Okoń',
@@ -913,7 +1082,20 @@
       bellyColor: '#d9d2a6',
       finColor: '#d64933',
       stripeColor: '#2d4720',
-      chance: 0.14
+      chance: 0.09
+    },
+    {
+      name: 'Lin',
+      minLen: 22, maxLen: 52,
+      minWeight: 0.4, maxWeight: 3.2,
+      strength: 1.05,
+      basePoints: 200,
+      startDist: 13,
+      bodyColor: '#4c663b',
+      bellyColor: '#c9b974',
+      finColor: '#364a29',
+      stripeColor: '#2d3d22',
+      chance: 0.07
     },
     {
       name: 'Leszcz',
@@ -926,7 +1108,7 @@
       bellyColor: '#dce0e3',
       finColor: '#5c6166',
       stripeColor: '#6b7075',
-      chance: 0.13
+      chance: 0.08
     },
     {
       name: 'Pstrąg',
@@ -939,7 +1121,7 @@
       bellyColor: '#e6e8e0',
       finColor: '#b57b5b',
       stripeColor: '#d15a7c',
-      chance: 0.09
+      chance: 0.06
     },
     {
       name: 'Karp',
@@ -952,7 +1134,46 @@
       bellyColor: '#e8d4a2',
       finColor: '#8c5e35',
       stripeColor: '#7a5628',
-      chance: 0.08
+      chance: 0.06
+    },
+    {
+      name: 'Miętus',
+      minLen: 25, maxLen: 62,
+      minWeight: 0.35, maxWeight: 3.0,
+      strength: 0.95,
+      basePoints: 230,
+      startDist: 14,
+      bodyColor: '#5c523b',
+      bellyColor: '#d1c8b0',
+      finColor: '#453d2c',
+      stripeColor: '#2e291d',
+      chance: 0.05
+    },
+    {
+      name: 'Sandacz',
+      minLen: 40, maxLen: 92,
+      minWeight: 1.2, maxWeight: 8.5,
+      strength: 1.38,
+      basePoints: 340,
+      startDist: 18,
+      bodyColor: '#6e7f78',
+      bellyColor: '#e2e8e4',
+      finColor: '#4e5c56',
+      stripeColor: '#3c4a44',
+      chance: 0.05
+    },
+    {
+      name: 'Węgorz',
+      minLen: 45, maxLen: 105,
+      minWeight: 0.5, maxWeight: 3.8,
+      strength: 1.32,
+      basePoints: 320,
+      startDist: 17,
+      bodyColor: '#3a4a3f',
+      bellyColor: '#c9d1b8',
+      finColor: '#2a362e',
+      stripeColor: '#1f2922',
+      chance: 0.04
     },
     {
       name: 'Amur',
@@ -979,6 +1200,19 @@
       finColor: '#a65a3c',
       stripeColor: '#b9c97b',
       chance: 0.04
+    },
+    {
+      name: 'Sum',
+      minLen: 70, maxLen: 190,
+      minWeight: 6.0, maxWeight: 48.0,
+      strength: 1.95,
+      basePoints: 650,
+      startDist: 24,
+      bodyColor: '#363b40',
+      bellyColor: '#b8bec2',
+      finColor: '#232629',
+      stripeColor: '#1c1f21',
+      chance: 0.02
     }
   ];
 
@@ -1235,15 +1469,16 @@
 
   function addXp(amount) {
     econData.xp += amount;
-    let leveledUp = false;
+    let levelsGained = 0;
     while (econData.xp >= getXpForNextLevel(econData.level)) {
       econData.xp -= getXpForNextLevel(econData.level);
       econData.level += 1;
-      leveledUp = true;
+      econData.points += 100;
+      levelsGained += 1;
     }
     saveEconomy();
     updateEconomyHUD();
-    return leveledUp;
+    return levelsGained;
   }
 
   function computeFishExp(fish) {
@@ -1255,6 +1490,8 @@
   }
 
   let state = STATE.IDLE;
+  let currentZone = 'lake'; // 'lake' | 'ice'
+  let iceHole = { x: 0.50, y: 0.67, rx: 68, ry: 22 };
   let fishCaught = 0;
   let econData = loadEconomy();
   let totalScore = econData.points;
@@ -1469,9 +1706,14 @@
     bobber.sinkOffset = 0;
     bobber.startX = 0.68;
     bobber.startY = 0.56;
-    // Losowe miejsce na tafli jeziora
-    bobber.targetX = 0.28 + Math.random() * 0.44;
-    bobber.targetY = 0.52 + Math.random() * 0.18;
+    if (currentZone === 'ice') {
+      bobber.targetX = iceHole.x + (Math.random() - 0.5) * 0.04;
+      bobber.targetY = iceHole.y + (Math.random() - 0.5) * 0.015;
+    } else {
+      // Losowe miejsce na tafli jeziora
+      bobber.targetX = 0.28 + Math.random() * 0.44;
+      bobber.targetY = 0.52 + Math.random() * 0.18;
+    }
 
     setStatus('Zarzucanie...', '#a8d8ff');
     updateButtons();
@@ -1565,10 +1807,11 @@
     const expGain = computeFishExp(currentFish);
     recordFishInIndex(currentFish);
     fishCountEl.textContent = fishCaught;
-    const leveledUp = addXp(expGain);
+    const levelsGained = addXp(expGain);
     resetToIdle();
-    if (leveledUp) {
-      setStatus(`Awans na poziom ${econData.level}! (+${expGain} EXP)`, '#ffe066');
+    if (levelsGained > 0) {
+      const bonusPts = levelsGained * 100;
+      setStatus(`Awans na poziom ${econData.level}! +${bonusPts} PKT i +${expGain} EXP`, '#ffe066');
       playCatchSound();
     } else {
       setStatus(`Wypuszczono: ${currentFish.name} (+${expGain} EXP)`, '#a8d8ff');
@@ -1814,7 +2057,9 @@
   function drawSkyAndClouds() {
     const horizonY = Math.floor(vh * 0.42);
     // Gradient pasowy nieba w stylu blokowym
-    const skyBands = ['#4f93e0', '#5fa2e8', '#74b4f0', '#8ec5f5', '#a9d7fa'];
+    const skyBands = currentZone === 'ice'
+      ? ['#6f98bd', '#83abd0', '#9abfd9', '#b7d5e8', '#d6eaf5']
+      : ['#4f93e0', '#5fa2e8', '#74b4f0', '#8ec5f5', '#a9d7fa'];
     const bandH = Math.ceil(horizonY / skyBands.length);
     skyBands.forEach((col, i) => {
       ctx.fillStyle = col;
@@ -1845,10 +2090,10 @@
     const horizonY = Math.floor(vh * 0.42);
     const waterTopY = Math.floor(vh * 0.46);
 
-    // Daleki pas trawy i ziemi
-    ctx.fillStyle = '#4e9137';
+    // Daleki pas trawy/śniegu
+    ctx.fillStyle = currentZone === 'ice' ? '#dcebf5' : '#4e9137';
     ctx.fillRect(0, horizonY - 12, vw, waterTopY - horizonY + 18);
-    ctx.fillStyle = '#3d732b';
+    ctx.fillStyle = currentZone === 'ice' ? '#b8d2e6' : '#3d732b';
     for (let x = 0; x < vw; x += 32) {
       ctx.fillRect(x, horizonY - 12, 16, 6);
     }
@@ -1890,6 +2135,51 @@
   function drawLake() {
     const waterTopY = Math.floor(vh * 0.46);
     const shoreY = Math.floor(vh * 0.87);
+
+    if (currentZone === 'ice') {
+      // Tafla lodu i śnieg
+      ctx.fillStyle = '#bfe3f7';
+      ctx.fillRect(0, waterTopY, vw, shoreY - waterTopY);
+      ctx.fillStyle = '#d8effc';
+      for (let r = 0; r < 8; r++) {
+        const y = waterTopY + r * ((shoreY - waterTopY) / 8);
+        ctx.fillRect(0, y, vw, 6);
+      }
+      // Pęknięcia na lodzie
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(vw * 0.15, waterTopY + 35);
+      ctx.lineTo(vw * 0.36, waterTopY + 78);
+      ctx.lineTo(vw * 0.50, waterTopY + 95);
+      ctx.moveTo(vw * 0.82, waterTopY + 48);
+      ctx.lineTo(vw * 0.62, waterTopY + 110);
+      ctx.stroke();
+
+      // Przerębel (otwór w lodzie)
+      const hx = Math.round(iceHole.x * vw);
+      const hy = Math.round(iceHole.y * vh);
+      const rx = Math.round(Math.min(92, Math.max(54, vw * 0.085)));
+      const ry = Math.round(Math.min(28, Math.max(18, vh * 0.036)));
+      ctx.fillStyle = '#eef8ff';
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, rx + 10, ry + 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#123a63';
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#6ec1eb';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Śnieżny brzeg na dole
+      ctx.fillStyle = '#9bb6cc';
+      ctx.fillRect(0, shoreY, vw, vh - shoreY);
+      ctx.fillStyle = '#edf7ff';
+      ctx.fillRect(0, shoreY - 12, vw, 22);
+      return;
+    }
 
     // Głębia wody
     ctx.fillStyle = '#2163a8';
@@ -1967,8 +2257,9 @@
       ? (tension / 100) * 58 + (isJerking ? 24 : 0)
       : 0;
 
-    const tipX = vw * 0.56 + idleSwayX + castPull * 0.85 + reelShake;
-    const tipY = vh * 0.36 + idleSwayY - castPull * 0.45 + bend;
+    const isIce = currentZone === 'ice';
+    const tipX = (isIce ? vw * 0.57 : vw * 0.56) + idleSwayX * (isIce ? 0.45 : 1) + castPull * (isIce ? 0.35 : 0.85) + reelShake;
+    const tipY = (isIce ? vh * 0.63 : vh * 0.36) + idleSwayY * (isIce ? 0.45 : 1) - castPull * (isIce ? 0.2 : 0.45) + bend * (isIce ? 0.55 : 1);
 
     // Punkt kontrolny krzywej wędki (realistyczne ugięcie)
     const ctrlX = handX + (tipX - handX) * 0.48 + castPull * 0.25;
@@ -2518,6 +2809,85 @@
   btnExchange100.addEventListener('click', () => exchangePoints(1));
   btnExchangeAll.addEventListener('click', () => exchangePoints('all'));
 
+
+  const mapToggle = document.getElementById('map-toggle');
+  const mapModal = document.getElementById('map-modal');
+  const btnCloseMap = document.getElementById('btn-close-map');
+  const minimapCanvas = document.getElementById('minimapCanvas');
+  const zoneCards = document.querySelectorAll('.zone-card');
+  const zoneTagLake = document.getElementById('zone-tag-lake');
+  const zoneTagIce = document.getElementById('zone-tag-ice');
+
+  function drawMinimap() {
+    if (!minimapCanvas) return;
+    const mctx = minimapCanvas.getContext('2d');
+    const w = minimapCanvas.width;
+    const h = minimapCanvas.height;
+    mctx.clearRect(0, 0, w, h);
+
+    // Lewa połowa: Letnie Jezioro
+    mctx.fillStyle = '#2e7d32';
+    mctx.fillRect(0, 0, w / 2, h);
+    mctx.fillStyle = '#2163a8';
+    mctx.fillRect(4, 14, w / 2 - 8, h - 22);
+
+    // Prawa połowa: Podlodowe
+    mctx.fillStyle = '#9bb6cc';
+    mctx.fillRect(w / 2, 0, w / 2, h);
+    mctx.fillStyle = '#d8effc';
+    mctx.fillRect(w / 2 + 4, 14, w / 2 - 8, h - 22);
+    mctx.fillStyle = '#123a63';
+    mctx.fillRect(w / 2 + 18, 28, 20, 12);
+
+    // Podziałka
+    mctx.fillStyle = '#111';
+    mctx.fillRect(w / 2 - 1, 0, 2, h);
+
+    // Znacznik aktywnego łowiska
+    const markerX = currentZone === 'ice' ? w * 0.75 : w * 0.25;
+    mctx.fillStyle = '#ffe066';
+    mctx.fillRect(markerX - 5, h / 2 - 11, 10, 10);
+    mctx.strokeStyle = '#111';
+    mctx.lineWidth = 2;
+    mctx.strokeRect(markerX - 5, h / 2 - 11, 10, 10);
+  }
+
+  function switchZone(zone) {
+    if (zone !== 'lake' && zone !== 'ice') return;
+    if (state !== STATE.IDLE && state !== STATE.ESCAPED) {
+      resetToIdle();
+    }
+    currentZone = zone;
+    zoneCards.forEach(card => {
+      card.classList.toggle('active', card.dataset.zone === zone);
+    });
+    if (zoneTagLake) zoneTagLake.textContent = zone === 'lake' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NAD JEZIORO';
+    if (zoneTagIce) zoneTagIce.textContent = zone === 'ice' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NA LÓD';
+    drawMinimap();
+    mapModal.style.display = 'none';
+    setStatus(
+      zone === 'ice'
+        ? 'Łowisko podlodowe: krótka wędka i przerębel. Naciśnij ZARZUĆ'
+        : 'Letnie jezioro: Naciśnij ZARZUĆ',
+      '#ffe066'
+    );
+  }
+
+  mapToggle.addEventListener('click', () => {
+    drawMinimap();
+    mapModal.style.display = 'flex';
+  });
+  btnCloseMap.addEventListener('click', () => {
+    mapModal.style.display = 'none';
+  });
+  mapModal.addEventListener('click', (e) => {
+    if (e.target === mapModal) mapModal.style.display = 'none';
+  });
+  zoneCards.forEach(card => {
+    card.addEventListener('click', () => switchZone(card.dataset.zone));
+  });
+
+  drawMinimap();
   // Start gry
   updateEconomyHUD();
   updateButtons();
