@@ -258,21 +258,31 @@
   #catch-modal {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.22);
     display: none;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
     z-index: 50;
-    padding: 16px;
+    padding: 16px clamp(16px, 5vw, 68px);
+    pointer-events: none;
   }
 
   .catch-card {
-    background: #2b2d34;
+    pointer-events: auto;
+    background: rgba(43, 45, 52, 0.96);
     border: 5px solid #111;
     box-shadow: 0 10px 0 rgba(0,0,0,0.65), inset 0 4px 0 rgba(255,255,255,0.15);
-    width: min(92vw, 380px);
-    padding: 20px;
+    width: min(92vw, 360px);
+    padding: 18px;
     text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    #catch-modal {
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 86px;
+    }
   }
 
   .catch-card h2 {
@@ -642,6 +652,64 @@
     cursor: not-allowed;
   }
 
+
+  .xp-row {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #a8d8ff;
+    justify-content: flex-end;
+  }
+  .xp-bar-track {
+    width: 92px;
+    height: 10px;
+    background: #14161c;
+    border: 2px solid #555;
+    overflow: hidden;
+  }
+  #xp-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4a90e2, #7bed9f);
+    transition: width 0.25s ease;
+  }
+  .catch-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .catch-choice-btn {
+    flex: 1;
+    padding: 12px 8px;
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    border: 4px solid #111;
+    box-shadow: 0 5px 0 #111, inset 0 3px 0 rgba(255,255,255,0.28);
+    cursor: pointer;
+    line-height: 1.3;
+  }
+  .catch-choice-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #111;
+  }
+  #btn-keep {
+    background: #2ecc71;
+  }
+  #btn-release {
+    background: #4a90e2;
+  }
+  .choice-sub {
+    display: block;
+    font-size: 11px;
+    color: #ffe066;
+    font-weight: normal;
+  }
+
   #btn-continue:active {
     transform: translateY(3px);
     box-shadow: 0 2px 0 #111;
@@ -661,8 +729,12 @@
   <!-- Górny HUD -->
   <div id="hud-top">
     <div id="stats-box" class="hud-box">
-      RYBY: <span id="fish-count">0</span><br>
-      PKT: <span id="score-count">0</span> · <span style="color:#7bed9f;">$<span id="money-count">0</span></span>
+      RYBY: <span id="fish-count">0</span> · <span style="color:#ffe066;">PKT: <span id="score-count">0</span></span> · <span style="color:#7bed9f;">$<span id="money-count">0</span></span>
+      <div class="xp-row">
+        <span>LVL <b id="level-count" style="color:#ffe066;">1</b></span>
+        <div class="xp-bar-track"><div id="xp-bar-fill"></div></div>
+        <span id="xp-text" style="font-size:10px; color:#cfd6e0;">0/100</span>
+      </div>
     </div>
     <div id="status-banner" class="hud-box">Naciśnij ZARZUĆ</div>
     <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end;">
@@ -725,9 +797,19 @@
         Gatunek: <span id="card-name">-</span><br>
         Długość: <span id="card-length">-</span><br>
         Waga: <span id="card-weight">-</span><br>
-        Punkty: <span id="card-points">-</span>
+        Punkty (zabierz): <span id="card-points">-</span><br>
+        EXP (wypuść): <span id="card-exp" style="color:#a8d8ff;">-</span>
       </div>
-      <button id="btn-continue">ŁÓW DALEJ</button>
+      <div class="catch-actions">
+        <button id="btn-keep" class="catch-choice-btn">
+          ZABIERZ
+          <span class="choice-sub" id="keep-reward-text">+0 PKT</span>
+        </button>
+        <button id="btn-release" class="catch-choice-btn">
+          WYPUŚĆ
+          <span class="choice-sub" id="release-reward-text">+0 EXP</span>
+        </button>
+      </div>
     </div>
   </div>
   <!-- Sklep wędkarski i kantor punktów -->
@@ -907,6 +989,7 @@
     WAITING: 'WAITING',
     BITE: 'BITE',
     REELING: 'REELING',
+    PULLING_UP: 'PULLING_UP',
     CAUGHT: 'CAUGHT',
     ESCAPED: 'ESCAPED'
   };
@@ -922,7 +1005,14 @@
   const btnCast = document.getElementById('btn-cast');
   const btnHook = document.getElementById('btn-hook');
   const btnReel = document.getElementById('btn-reel');
-  const btnContinue = document.getElementById('btn-continue');
+  const btnKeep = document.getElementById('btn-keep');
+  const btnRelease = document.getElementById('btn-release');
+  const keepRewardText = document.getElementById('keep-reward-text');
+  const releaseRewardText = document.getElementById('release-reward-text');
+  const cardExp = document.getElementById('card-exp');
+  const levelCountEl = document.getElementById('level-count');
+  const xpBarFill = document.getElementById('xp-bar-fill');
+  const xpTextEl = document.getElementById('xp-text');
 
   const reelingUI = document.getElementById('reeling-ui');
   const tensionMarker = document.getElementById('tension-marker');
@@ -1116,7 +1206,7 @@
 
   const ECON_STORAGE_KEY = 'blokowe_wedkowanie_econ_v1';
   function loadEconomy() {
-    const fallback = { points: 0, money: 0, ownedRods: ['bamboo'], equippedRod: 'bamboo' };
+    const fallback = { points: 0, money: 0, level: 1, xp: 0, ownedRods: ['bamboo'], equippedRod: 'bamboo' };
     try {
       const raw = localStorage.getItem(ECON_STORAGE_KEY);
       if (!raw) return fallback;
@@ -1124,6 +1214,8 @@
       return {
         points: Math.max(0, Number(parsed.points) || 0),
         money: Math.max(0, Number(parsed.money) || 0),
+        level: Math.max(1, Number(parsed.level) || 1),
+        xp: Math.max(0, Number(parsed.xp) || 0),
         ownedRods: Array.isArray(parsed.ownedRods) && parsed.ownedRods.length ? parsed.ownedRods : ['bamboo'],
         equippedRod: FISHING_RODS.some(r => r.id === parsed.equippedRod) ? parsed.equippedRod : 'bamboo'
       };
@@ -1136,6 +1228,28 @@
       localStorage.setItem(ECON_STORAGE_KEY, JSON.stringify(econData));
     } catch (_) {}
   }
+
+  function getXpForNextLevel(level) {
+    return 100 + (level - 1) * 60;
+  }
+
+  function addXp(amount) {
+    econData.xp += amount;
+    let leveledUp = false;
+    while (econData.xp >= getXpForNextLevel(econData.level)) {
+      econData.xp -= getXpForNextLevel(econData.level);
+      econData.level += 1;
+      leveledUp = true;
+    }
+    saveEconomy();
+    updateEconomyHUD();
+    return leveledUp;
+  }
+
+  function computeFishExp(fish) {
+    return Math.max(25, Math.round(fish.points * 0.65));
+  }
+
   function getEquippedRod() {
     return FISHING_RODS.find(r => r.id === econData.equippedRod) || FISHING_RODS[0];
   }
@@ -1218,6 +1332,7 @@
   let redZoneTimer = 0;
   let jerkTimer = 0;
   let isJerking = false;
+  let pullUpAnim = 0;
 
   // =========================================================
   // 4. GENEROWANIE ŚWIATA (BLOKOWY KRAJOBRAZ)
@@ -1402,30 +1517,62 @@
   }
 
   function fishCaughtSuccess() {
-    state = STATE.CAUGHT;
+    state = STATE.PULLING_UP;
+    pullUpAnim = 0;
     bobber.visible = false;
     isReeling = false;
     reelingUI.style.display = 'none';
     dangerOverlay.classList.remove('red-alert');
+    spawnSplashParticles(bobber.x * vw, Math.min(vh * 0.78, bobber.y * vh), 20, '#ffffff');
+    playSplashSound();
+    setStatus(`Wyciągasz: ${currentFish.name}!`, '#ffe066');
+    updateButtons();
+  }
 
-    fishCaught++;
-    econData.points += currentFish.points;
-    totalScore = econData.points;
-    saveEconomy();
-    recordFishInIndex(currentFish);
-    fishCountEl.textContent = fishCaught;
-    updateEconomyHUD();
-
+  function openCatchModal() {
+    state = STATE.CAUGHT;
+    const expGain = computeFishExp(currentFish);
     cardName.textContent = currentFish.name;
     cardLength.textContent = `${currentFish.length} cm`;
     cardWeight.textContent = `${currentFish.weight.toFixed(2)} kg`;
     cardPoints.textContent = `+${currentFish.points} pkt`;
+    cardExp.textContent = `+${expGain} EXP`;
+    keepRewardText.textContent = `+${currentFish.points} PKT`;
+    releaseRewardText.textContent = `+${expGain} EXP`;
 
     drawFishPreview(currentFish);
     catchModal.style.display = 'flex';
-    setStatus('Złowiono rybę!', '#7bed9f');
+    setStatus('Złowiono! Zabierz albo wypuść.', '#7bed9f');
     playCatchSound();
     updateButtons();
+  }
+
+  function keepFish() {
+    if (state !== STATE.CAUGHT || !currentFish) return;
+    fishCaught++;
+    econData.points += currentFish.points;
+    saveEconomy();
+    recordFishInIndex(currentFish);
+    fishCountEl.textContent = fishCaught;
+    updateEconomyHUD();
+    resetToIdle();
+    setStatus(`Zabrano: ${currentFish.name} (+${currentFish.points} PKT)`, '#7bed9f');
+  }
+
+  function releaseFish() {
+    if (state !== STATE.CAUGHT || !currentFish) return;
+    fishCaught++;
+    const expGain = computeFishExp(currentFish);
+    recordFishInIndex(currentFish);
+    fishCountEl.textContent = fishCaught;
+    const leveledUp = addXp(expGain);
+    resetToIdle();
+    if (leveledUp) {
+      setStatus(`Awans na poziom ${econData.level}! (+${expGain} EXP)`, '#ffe066');
+      playCatchSound();
+    } else {
+      setStatus(`Wypuszczono: ${currentFish.name} (+${expGain} EXP)`, '#a8d8ff');
+    }
   }
 
   function resetToIdle() {
@@ -1647,6 +1794,11 @@
       if (distance <= 0) {
         fishCaughtSuccess();
         return;
+      }
+    } else if (state === STATE.PULLING_UP) {
+      pullUpAnim += dt * 1.15;
+      if (pullUpAnim >= 1.15) {
+        openCatchModal();
       }
     } else if (state === STATE.ESCAPED) {
       escapeCooldown -= dt;
@@ -1958,6 +2110,74 @@
     ctx.globalAlpha = 1;
   }
 
+
+  function drawHeldFish() {
+    if (!currentFish || (state !== STATE.PULLING_UP && state !== STATE.CAUGHT)) return;
+    const t = state === STATE.CAUGHT ? 1 : Math.min(1, pullUpAnim);
+    // Łuk wyciągania ryby z wody do rąk na środku ekranu
+    const startX = bobber.targetX * vw;
+    const startY = vh * 0.62;
+    const endX = vw > 760 ? vw * 0.34 : vw * 0.50;
+    const endY = vw > 760 ? vh * 0.56 : vh * 0.64;
+    const arcY = Math.sin(t * Math.PI) * 140;
+    const cx = startX + (endX - startX) * t;
+    const cy = startY + (endY - startY) * t - arcY;
+
+    const px = Math.max(6, Math.min(10, Math.floor(vw / 105)));
+    const ox = Math.round(cx - px * 6);
+    const oy = Math.round(cy - px * 2.5);
+
+    ctx.save();
+    // Lekkie trzepotanie podczas wyciągania
+    const wiggle = state === STATE.PULLING_UP ? Math.sin(time * 28) * 0.14 : Math.sin(time * 3) * 0.03;
+    ctx.translate(cx, cy);
+    ctx.rotate(wiggle);
+    ctx.translate(-cx, -cy);
+
+    // Dłonie trzymające rybę (pojawiają się w końcówce animacji i w CAUGHT)
+    if (t > 0.55) {
+      ctx.fillStyle = '#1b1410';
+      ctx.fillRect(ox - px * 1.4, oy + px * 0.4, px * 2.2, px * 4.4);
+      ctx.fillRect(ox + px * 9.2, oy + px * 0.4, px * 2.2, px * 4.4);
+      ctx.fillStyle = '#d9a77c';
+      ctx.fillRect(ox - px * 1.1, oy + px * 0.7, px * 1.6, px * 3.8);
+      ctx.fillRect(ox + px * 9.5, oy + px * 0.7, px * 1.6, px * 3.8);
+    }
+
+    // Płetwa ogonowa
+    ctx.fillStyle = currentFish.finColor;
+    ctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
+    ctx.fillRect(ox - px * 3, oy, px, px * 2);
+    ctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
+
+    // Płetwa grzbietowa i brzuszna
+    ctx.fillRect(ox + px * 3, oy - px, px * 4, px);
+    ctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
+
+    // Korpus
+    ctx.fillStyle = currentFish.bodyColor;
+    ctx.fillRect(ox, oy, px * 10, px * 5);
+    ctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
+
+    // Brzuch
+    ctx.fillStyle = currentFish.bellyColor;
+    ctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
+
+    // Paski
+    ctx.fillStyle = currentFish.stripeColor;
+    for (let i = 2; i <= 7; i += 2) {
+      ctx.fillRect(ox + px * i, oy, px, px * 3);
+    }
+
+    // Oko
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(ox + px * 9, oy + px, px, px);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(ox + px * 9 + Math.floor(px * 0.4), oy + px + Math.floor(px * 0.2), Math.ceil(px * 0.45), Math.ceil(px * 0.45));
+
+    ctx.restore();
+  }
+
   function render() {
     drawSkyAndClouds();
     drawTerrainAndTrees();
@@ -1966,6 +2186,7 @@
     drawBobber();
     drawParticles();
     drawRodAndLine();
+    drawHeldFish();
   }
 
   function loop(now) {
@@ -2007,11 +2228,8 @@
   btnHook.addEventListener('touchstart', triggerHook, { passive: false });
   btnHook.addEventListener('click', triggerHook);
 
-  btnContinue.addEventListener('pointerdown', (e) => {
-    if (e && e.cancelable) e.preventDefault();
-    resetToIdle();
-  });
-  btnContinue.addEventListener('click', resetToIdle);
+  btnKeep.addEventListener('click', keepFish);
+  btnRelease.addEventListener('click', releaseFish);
 
   function startReeling(e) {
     if (e && e.cancelable) e.preventDefault();
@@ -2058,7 +2276,7 @@
     if (e.code === 'Space') {
       e.preventDefault();
       if (state === STATE.IDLE) castLine();
-      else if (state === STATE.CAUGHT) resetToIdle();
+      else if (state === STATE.CAUGHT) keepFish();
     } else if (e.key === 'e' || e.key === 'E') {
       hookFish();
     } else if (e.key === 'r' || e.key === 'R') {
@@ -2210,6 +2428,10 @@
     if (shopPointsEl) shopPointsEl.textContent = econData.points;
     if (shopMoneyEl) shopMoneyEl.textContent = econData.money;
     if (shopRodNameEl) shopRodNameEl.textContent = getEquippedRod().name;
+    const req = getXpForNextLevel(econData.level);
+    if (levelCountEl) levelCountEl.textContent = econData.level;
+    if (xpBarFill) xpBarFill.style.width = `${Math.min(100, (econData.xp / req) * 100)}%`;
+    if (xpTextEl) xpTextEl.textContent = `${econData.xp}/${req}`;
   }
 
   function exchangePoints(chunks) {
