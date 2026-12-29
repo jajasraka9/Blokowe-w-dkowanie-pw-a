@@ -322,6 +322,326 @@
     cursor: pointer;
   }
 
+
+  #index-toggle {
+    pointer-events: auto;
+    cursor: pointer;
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    color: #ffe066;
+    padding: 8px 12px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: clamp(12px, 2vw, 15px);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  #index-toggle:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  }
+
+  #index-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 60;
+    padding: 14px;
+  }
+  .index-card {
+    background: #252830;
+    border: 5px solid #111;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.7), inset 0 4px 0 rgba(255,255,255,0.12);
+    width: min(95vw, 680px);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .index-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1b1d24;
+    border-bottom: 4px solid #111;
+  }
+  .index-header h2 {
+    margin: 0;
+    color: #ffe066;
+    font-size: clamp(17px, 3vw, 22px);
+    text-shadow: 2px 2px 0 #000;
+  }
+  .index-progress {
+    font-size: 13px;
+    color: #7bed9f;
+    font-weight: bold;
+  }
+  #btn-close-index {
+    background: #e74c3c;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 15px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .index-grid {
+    padding: 14px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .fish-entry {
+    background: #1a1c22;
+    border: 3px solid #3a3f4a;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .fish-entry.discovered {
+    border-color: #2ecc71;
+  }
+  .fish-entry canvas {
+    width: 96px;
+    height: 64px;
+    flex-shrink: 0;
+    border: 2px solid #111;
+    background: #1b2c3b;
+  }
+  .fish-entry-info {
+    font-size: 12px;
+    line-height: 1.5;
+    flex-grow: 1;
+  }
+  .fish-entry-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffe066;
+    margin-bottom: 2px;
+  }
+  .fish-entry.locked .fish-entry-name {
+    color: #888;
+  }
+  .fish-entry-meta {
+    color: #cfd6e0;
+  }
+  .fish-entry-record {
+    color: #7bed9f;
+    margin-top: 4px;
+    font-weight: bold;
+  }
+  .fish-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid #111;
+    background: #2c3e50;
+    color: #fff;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+
+  #shop-toggle {
+    pointer-events: auto;
+    cursor: pointer;
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    color: #7bed9f;
+    padding: 8px 12px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: clamp(12px, 2vw, 15px);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+    white-space: nowrap;
+  }
+  #shop-toggle:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  }
+
+  #shop-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 65;
+    padding: 14px;
+  }
+  .shop-card {
+    background: #252830;
+    border: 5px solid #111;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.7), inset 0 4px 0 rgba(255,255,255,0.12);
+    width: min(95vw, 720px);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .shop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1b1d24;
+    border-bottom: 4px solid #111;
+    gap: 10px;
+  }
+  .shop-header h2 {
+    margin: 0;
+    color: #7bed9f;
+    font-size: clamp(17px, 3vw, 22px);
+    text-shadow: 2px 2px 0 #000;
+  }
+  .shop-wallets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .wallet-pill {
+    background: #14161c;
+    border: 2px solid #3a3f4a;
+    padding: 4px 8px;
+    color: #ffe066;
+    font-weight: bold;
+  }
+  .wallet-pill.money {
+    color: #7bed9f;
+  }
+  #btn-close-shop {
+    background: #e74c3c;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 15px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .shop-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .exchange-box {
+    background: #1a1c22;
+    border: 3px solid #4a90e2;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .exchange-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #a8d8ff;
+  }
+  .exchange-sub {
+    font-size: 12px;
+    color: #cfd6e0;
+    margin-top: 2px;
+  }
+  .exchange-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .exchange-btn {
+    background: #4a90e2;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 13px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .exchange-btn:disabled {
+    filter: grayscale(0.85) brightness(0.6);
+    cursor: not-allowed;
+  }
+  .rods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .rod-item {
+    background: #1a1c22;
+    border: 3px solid #3a3f4a;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rod-item.equipped {
+    border-color: #2ecc71;
+  }
+  .rod-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .rod-name {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffe066;
+  }
+  .rod-swatch {
+    width: 28px;
+    height: 14px;
+    border: 2px solid #111;
+    flex-shrink: 0;
+  }
+  .rod-stats {
+    font-size: 12px;
+    color: #cfd6e0;
+    line-height: 1.55;
+  }
+  .rod-btn {
+    width: 100%;
+    padding: 9px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 13px;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    cursor: pointer;
+    background: #2ecc71;
+  }
+  .rod-btn.equip {
+    background: #4a90e2;
+  }
+  .rod-btn.equipped {
+    background: #3a3f4a;
+    color: #7bed9f;
+    cursor: default;
+  }
+  .rod-btn:disabled:not(.equipped) {
+    filter: grayscale(0.85) brightness(0.6);
+    cursor: not-allowed;
+  }
+
   #btn-continue:active {
     transform: translateY(3px);
     box-shadow: 0 2px 0 #111;
@@ -342,10 +662,14 @@
   <div id="hud-top">
     <div id="stats-box" class="hud-box">
       RYBY: <span id="fish-count">0</span><br>
-      PKT: <span id="score-count">0</span>
+      PKT: <span id="score-count">0</span> · <span style="color:#7bed9f;">$<span id="money-count">0</span></span>
     </div>
     <div id="status-banner" class="hud-box">Naciśnij ZARZUĆ</div>
-    <button id="sound-toggle" title="Włącz/wyłącz dźwięk">🔊</button>
+    <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end;">
+      <button id="shop-toggle" title="Sklep i wymiana punktów">🛒 SKLEP</button>
+      <button id="index-toggle" title="Indeks ryb">📖 INDEKS</button>
+      <button id="sound-toggle" title="Włącz/wyłącz dźwięk">🔊</button>
+    </div>
   </div>
 
   <!-- Paski holowania -->
@@ -406,6 +730,49 @@
       <button id="btn-continue">ŁÓW DALEJ</button>
     </div>
   </div>
+  <!-- Sklep wędkarski i kantor punktów -->
+  <div id="shop-modal">
+    <div class="shop-card">
+      <div class="shop-header">
+        <div>
+          <h2>SKLEP WĘDKARSKI</h2>
+          <div class="shop-wallets">
+            <div class="wallet-pill">PKT: <span id="shop-points">0</span></div>
+            <div class="wallet-pill money">KASA: $<span id="shop-money">0</span></div>
+            <div class="wallet-pill" style="color:#a8d8ff;">WĘDKA: <span id="shop-rod-name">Bambusowa</span></div>
+          </div>
+        </div>
+        <button id="btn-close-shop">ZAMKNIJ</button>
+      </div>
+      <div class="shop-body">
+        <div class="exchange-box">
+          <div>
+            <div class="exchange-title">KANTOR: WYMIENIAJ PUNKTY NA PIENIĄDZE</div>
+            <div class="exchange-sub">Kurs: 100 PKT = $25 (punkty to Twój wynik, wymiana nie kasuje rekordu w Indeksie)</div>
+          </div>
+          <div class="exchange-actions">
+            <button id="btn-exchange-100" class="exchange-btn">Wymień 100 PKT → $25</button>
+            <button id="btn-exchange-all" class="exchange-btn">Wymień wszystko</button>
+          </div>
+        </div>
+        <div id="rods-grid" class="rods-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indeks ryb -->
+  <div id="index-modal">
+    <div class="index-card">
+      <div class="index-header">
+        <div>
+          <h2>INDEKS RYB</h2>
+          <div id="index-progress" class="index-progress">Odkryto: 0 / 9</div>
+        </div>
+        <button id="btn-close-index">ZAMKNIJ</button>
+      </div>
+      <div id="index-grid" class="index-grid"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -415,17 +782,69 @@
   // =========================================================
   const FISH_SPECIES = [
     {
+      name: 'Ukleja',
+      minLen: 10, maxLen: 20,
+      minWeight: 0.02, maxWeight: 0.09,
+      strength: 0.45,
+      basePoints: 50,
+      startDist: 8,
+      bodyColor: '#9ab3c7',
+      bellyColor: '#f2f6fa',
+      finColor: '#b8c4ce',
+      stripeColor: '#6f899e',
+      chance: 0.16
+    },
+    {
+      name: 'Płoć',
+      minLen: 14, maxLen: 34,
+      minWeight: 0.08, maxWeight: 0.75,
+      strength: 0.62,
+      basePoints: 80,
+      startDist: 10,
+      bodyColor: '#7c93a6',
+      bellyColor: '#e6ecf0',
+      finColor: '#c94338',
+      stripeColor: '#566b7d',
+      chance: 0.17
+    },
+    {
+      name: 'Karaś',
+      minLen: 18, maxLen: 45,
+      minWeight: 0.25, maxWeight: 2.1,
+      strength: 0.85,
+      basePoints: 130,
+      startDist: 12,
+      bodyColor: '#c9973b',
+      bellyColor: '#f0d892',
+      finColor: '#a66d2b',
+      stripeColor: '#8c5e22',
+      chance: 0.15
+    },
+    {
       name: 'Okoń',
       minLen: 18, maxLen: 38,
       minWeight: 0.25, maxWeight: 1.2,
-      strength: 0.75,      // Siła ciągnięcia / szarpania
+      strength: 0.75,
       basePoints: 100,
       startDist: 11,
       bodyColor: '#5c8a3a',
       bellyColor: '#d9d2a6',
       finColor: '#d64933',
       stripeColor: '#2d4720',
-      chance: 0.40
+      chance: 0.14
+    },
+    {
+      name: 'Leszcz',
+      minLen: 28, maxLen: 68,
+      minWeight: 0.6, maxWeight: 5.4,
+      strength: 1.05,
+      basePoints: 210,
+      startDist: 15,
+      bodyColor: '#8c9296',
+      bellyColor: '#dce0e3',
+      finColor: '#5c6166',
+      stripeColor: '#6b7075',
+      chance: 0.13
     },
     {
       name: 'Pstrąg',
@@ -438,7 +857,7 @@
       bellyColor: '#e6e8e0',
       finColor: '#b57b5b',
       stripeColor: '#d15a7c',
-      chance: 0.28
+      chance: 0.09
     },
     {
       name: 'Karp',
@@ -451,7 +870,20 @@
       bellyColor: '#e8d4a2',
       finColor: '#8c5e35',
       stripeColor: '#7a5628',
-      chance: 0.20
+      chance: 0.08
+    },
+    {
+      name: 'Amur',
+      minLen: 48, maxLen: 115,
+      minWeight: 2.5, maxWeight: 18.0,
+      strength: 1.65,
+      basePoints: 460,
+      startDist: 20,
+      bodyColor: '#6d8a4b',
+      bellyColor: '#dce6c8',
+      finColor: '#4e6335',
+      stripeColor: '#465930',
+      chance: 0.04
     },
     {
       name: 'Szczupak',
@@ -464,7 +896,7 @@
       bellyColor: '#d8dec5',
       finColor: '#a65a3c',
       stripeColor: '#b9c97b',
-      chance: 0.12
+      chance: 0.04
     }
   ];
 
@@ -627,9 +1059,127 @@
   // =========================================================
   // 3. STAN GRY I ZMIENNE
   // =========================================================
+  const FISHING_RODS = [
+    {
+      id: 'bamboo',
+      name: 'Bambusowa',
+      price: 0,
+      tensionGainMult: 1.0,
+      tensionDecayMult: 1.0,
+      pullSpeedMult: 1.0,
+      redBreakTime: 1.35,
+      blankColor: '#8c5e35',
+      blankDark: '#6e4726',
+      reelColor: '#4f5b66',
+      desc: 'Podstawowy zestaw. Normalne napięcie i tempo holu.'
+    },
+    {
+      id: 'fiberglass',
+      name: 'Włókno szklane',
+      price: 120,
+      tensionGainMult: 0.84,
+      tensionDecayMult: 1.15,
+      pullSpeedMult: 1.18,
+      redBreakTime: 1.65,
+      blankColor: '#4a90e2',
+      blankDark: '#2f65a6',
+      reelColor: '#6c7a89',
+      desc: 'Mniej szarpnięć na żyłce (-16%) i szybsze zwijanie (+18%).'
+    },
+    {
+      id: 'carbon',
+      name: 'Karbonowa Pro',
+      price: 320,
+      tensionGainMult: 0.68,
+      tensionDecayMult: 1.32,
+      pullSpeedMult: 1.38,
+      redBreakTime: 2.0,
+      blankColor: '#2ecc71',
+      blankDark: '#1e8e4e',
+      reelColor: '#95a5a6',
+      desc: 'Lekki blank: -32% przyrostu napięcia, +38% szybkości holu.'
+    },
+    {
+      id: 'titan',
+      name: 'Tytanowy Król',
+      price: 680,
+      tensionGainMult: 0.52,
+      tensionDecayMult: 1.5,
+      pullSpeedMult: 1.62,
+      redBreakTime: 2.5,
+      blankColor: '#f1c40f',
+      blankDark: '#b7950b',
+      reelColor: '#e67e22',
+      desc: 'Ekstremalna kontrola nad amurem i szczupakiem (-48% napięcia).'
+    }
+  ];
+
+  const ECON_STORAGE_KEY = 'blokowe_wedkowanie_econ_v1';
+  function loadEconomy() {
+    const fallback = { points: 0, money: 0, ownedRods: ['bamboo'], equippedRod: 'bamboo' };
+    try {
+      const raw = localStorage.getItem(ECON_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        points: Math.max(0, Number(parsed.points) || 0),
+        money: Math.max(0, Number(parsed.money) || 0),
+        ownedRods: Array.isArray(parsed.ownedRods) && parsed.ownedRods.length ? parsed.ownedRods : ['bamboo'],
+        equippedRod: FISHING_RODS.some(r => r.id === parsed.equippedRod) ? parsed.equippedRod : 'bamboo'
+      };
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function saveEconomy() {
+    try {
+      localStorage.setItem(ECON_STORAGE_KEY, JSON.stringify(econData));
+    } catch (_) {}
+  }
+  function getEquippedRod() {
+    return FISHING_RODS.find(r => r.id === econData.equippedRod) || FISHING_RODS[0];
+  }
+
   let state = STATE.IDLE;
   let fishCaught = 0;
-  let totalScore = 0;
+  let econData = loadEconomy();
+  let totalScore = econData.points;
+  const INDEX_STORAGE_KEY = 'blokowe_wedkowanie_index_v2';
+  let fishIndexData = loadFishIndex();
+
+  function loadFishIndex() {
+    const base = {};
+    FISH_SPECIES.forEach(sp => {
+      base[sp.name] = { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
+    });
+    try {
+      const raw = localStorage.getItem(INDEX_STORAGE_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      FISH_SPECIES.forEach(sp => {
+        if (parsed[sp.name]) {
+          base[sp.name] = { ...base[sp.name], ...parsed[sp.name] };
+        }
+      });
+    } catch (_) {}
+    return base;
+  }
+
+  function saveFishIndex() {
+    try {
+      localStorage.setItem(INDEX_STORAGE_KEY, JSON.stringify(fishIndexData));
+    } catch (_) {}
+  }
+
+  function recordFishInIndex(fish) {
+    const entry = fishIndexData[fish.name] || { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
+    entry.count += 1;
+    entry.maxLen = Math.max(entry.maxLen, fish.length);
+    entry.maxWeight = Math.max(entry.maxWeight, fish.weight);
+    entry.totalPoints += fish.points;
+    fishIndexData[fish.name] = entry;
+    saveFishIndex();
+  }
   let time = 0;
   let lastFrame = performance.now();
 
@@ -859,9 +1409,12 @@
     dangerOverlay.classList.remove('red-alert');
 
     fishCaught++;
-    totalScore += currentFish.points;
+    econData.points += currentFish.points;
+    totalScore = econData.points;
+    saveEconomy();
+    recordFishInIndex(currentFish);
     fishCountEl.textContent = fishCaught;
-    scoreCountEl.textContent = totalScore;
+    updateEconomyHUD();
 
     cardName.textContent = currentFish.name;
     cardLength.textContent = `${currentFish.length} cm`;
@@ -1040,15 +1593,18 @@
       jerkIndicator.classList.toggle('active', isJerking);
 
       const strength = currentFish.strength;
+      const rod = getEquippedRod();
       if (isReeling) {
-        tension += (24 + (isJerking ? 28 * strength : 6)) * dt;
-        // Przyciąganie ryby (szybsze, gdy nie szarpie)
-        const pullSpeed = isJerking ? 1.1 / strength : 3.1 / (0.65 + strength * 0.35);
+        const rawGain = (24 + (isJerking ? 28 * strength : 6)) * rod.tensionGainMult;
+        tension += rawGain * dt;
+        // Przyciąganie ryby (szybsze, gdy nie szarpie i z lepszą wędką)
+        const pullSpeed = (isJerking ? 1.15 / strength : 3.15 / (0.65 + strength * 0.35)) * rod.pullSpeedMult;
         distance -= pullSpeed * dt;
       } else {
-        tension -= (isJerking ? 8 : 26) * dt;
+        const decay = (isJerking ? 9 : 26) * rod.tensionDecayMult;
+        tension -= decay * dt;
         // Ryba lekko się oddala, gdy gracz nie zwija
-        distance += (isJerking ? 1.6 * strength : 0.7) * dt;
+        distance += (isJerking ? 1.4 * strength : 0.65) * dt;
       }
 
       // Delikatne przybliżanie spławika w stronę brzegu
@@ -1074,7 +1630,7 @@
       if (tension >= 82) {
         redZoneTimer += dt;
         dangerOverlay.classList.add('red-alert');
-        if (redZoneTimer >= 1.35) {
+        if (redZoneTimer >= getEquippedRod().redBreakTime) {
           fishEscaped('Żyłka się zerwała!');
           return;
         }
@@ -1316,8 +1872,8 @@
         // Uchwyt kołowrotka (metalowy)
         ctx.fillStyle = '#5c6670';
       } else {
-        // Wędzisko (ciepły brąz / ciemny bambus)
-        ctx.fillStyle = (i % 3 === 0) ? '#6e4726' : '#8c5e35';
+        const rod = getEquippedRod();
+        ctx.fillStyle = (i % 3 === 0) ? rod.blankDark : rod.blankColor;
       }
       ctx.fillRect(Math.round(p.x - size / 2), Math.round(p.y - size / 2), Math.round(size), Math.round(size));
 
@@ -1516,7 +2072,232 @@
     }
   });
 
+
+  const indexToggle = document.getElementById('index-toggle');
+  const indexModal = document.getElementById('index-modal');
+  const btnCloseIndex = document.getElementById('btn-close-index');
+  const indexGrid = document.getElementById('index-grid');
+  const indexProgress = document.getElementById('index-progress');
+
+  function drawFishSpriteOnCanvas(targetCanvas, fish, locked = false) {
+    const pctx = targetCanvas.getContext('2d');
+    const w = targetCanvas.width;
+    const h = targetCanvas.height;
+    pctx.clearRect(0, 0, w, h);
+
+    pctx.fillStyle = locked ? '#14181f' : '#1f364d';
+    pctx.fillRect(0, 0, w, h);
+
+    const px = 6;
+    const ox = 22;
+    const oy = 18;
+
+    const finColor = locked ? '#2b303a' : fish.finColor;
+    const bodyColor = locked ? '#373d4a' : fish.bodyColor;
+    const bellyColor = locked ? '#2a2f3a' : fish.bellyColor;
+    const stripeColor = locked ? '#22262f' : fish.stripeColor;
+
+    pctx.fillStyle = finColor;
+    pctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
+    pctx.fillRect(ox - px * 3, oy, px, px * 2);
+    pctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
+
+    pctx.fillStyle = finColor;
+    pctx.fillRect(ox + px * 3, oy - px, px * 4, px);
+    pctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
+
+    pctx.fillStyle = bodyColor;
+    pctx.fillRect(ox, oy, px * 10, px * 5);
+    pctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
+
+    pctx.fillStyle = bellyColor;
+    pctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
+
+    pctx.fillStyle = stripeColor;
+    for (let i = 2; i <= 7; i += 2) {
+      pctx.fillRect(ox + px * i, oy, px, px * 3);
+    }
+
+    pctx.fillStyle = locked ? '#555' : '#fff';
+    pctx.fillRect(ox + px * 9, oy + px, px, px);
+    pctx.fillStyle = '#111';
+    pctx.fillRect(ox + px * 9 + 3, oy + px + 2, 3, 3);
+  }
+
+  function getDifficultyLabel(strength) {
+    if (strength <= 0.8) return 'Łatwa';
+    if (strength <= 1.05) return 'Średnia';
+    if (strength <= 1.3) return 'Trudna';
+    return 'Bardzo trudna';
+  }
+
+  function renderFishIndex() {
+    indexGrid.innerHTML = '';
+    let discoveredCount = 0;
+
+    FISH_SPECIES.forEach(sp => {
+      const data = fishIndexData[sp.name] || { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
+      const isDiscovered = data.count > 0;
+      if (isDiscovered) discoveredCount++;
+
+      const card = document.createElement('div');
+      card.className = `fish-entry ${isDiscovered ? 'discovered' : 'locked'}`;
+
+      const spriteCanvas = document.createElement('canvas');
+      spriteCanvas.width = 120;
+      spriteCanvas.height = 80;
+      drawFishSpriteOnCanvas(spriteCanvas, sp, !isDiscovered);
+
+      const info = document.createElement('div');
+      info.className = 'fish-entry-info';
+
+      const diffText = getDifficultyLabel(sp.strength);
+      info.innerHTML = `
+        <div class="fish-entry-name">
+          ${isDiscovered ? sp.name : '???'}
+          <span class="fish-badge">${diffText}</span>
+        </div>
+        <div class="fish-entry-meta">
+          Zakres: ${sp.minLen}–${sp.maxLen} cm · ${sp.minWeight}–${sp.maxWeight} kg<br>
+          Baza: ${sp.basePoints} pkt
+        </div>
+        <div class="fish-entry-record">
+          ${isDiscovered
+            ? `Złowiono: ${data.count}× · Rekord: ${data.maxLen} cm / ${data.maxWeight.toFixed(2)} kg`
+            : 'Jeszcze nie złowiono'}
+        </div>
+      `;
+
+      card.appendChild(spriteCanvas);
+      card.appendChild(info);
+      indexGrid.appendChild(card);
+    });
+
+    indexProgress.textContent = `Odkryto: ${discoveredCount} / ${FISH_SPECIES.length}`;
+  }
+
+  function openFishIndex() {
+    renderFishIndex();
+    indexModal.style.display = 'flex';
+  }
+
+  function closeFishIndex() {
+    indexModal.style.display = 'none';
+  }
+
+  indexToggle.addEventListener('click', openFishIndex);
+  btnCloseIndex.addEventListener('click', closeFishIndex);
+  indexModal.addEventListener('click', (e) => {
+    if (e.target === indexModal) closeFishIndex();
+  });
+
+
+  const moneyCountEl = document.getElementById('money-count');
+  const shopToggle = document.getElementById('shop-toggle');
+  const shopModal = document.getElementById('shop-modal');
+  const btnCloseShop = document.getElementById('btn-close-shop');
+  const shopPointsEl = document.getElementById('shop-points');
+  const shopMoneyEl = document.getElementById('shop-money');
+  const shopRodNameEl = document.getElementById('shop-rod-name');
+  const btnExchange100 = document.getElementById('btn-exchange-100');
+  const btnExchangeAll = document.getElementById('btn-exchange-all');
+  const rodsGrid = document.getElementById('rods-grid');
+
+  function updateEconomyHUD() {
+    totalScore = econData.points;
+    scoreCountEl.textContent = econData.points;
+    if (moneyCountEl) moneyCountEl.textContent = econData.money;
+    if (shopPointsEl) shopPointsEl.textContent = econData.points;
+    if (shopMoneyEl) shopMoneyEl.textContent = econData.money;
+    if (shopRodNameEl) shopRodNameEl.textContent = getEquippedRod().name;
+  }
+
+  function exchangePoints(chunks) {
+    const step = 100;
+    const rewardPerStep = 25;
+    const maxChunks = Math.floor(econData.points / step);
+    const toExchange = chunks === 'all' ? maxChunks : Math.min(maxChunks, chunks);
+    if (toExchange <= 0) return;
+    econData.points -= toExchange * step;
+    econData.money += toExchange * rewardPerStep;
+    saveEconomy();
+    playCatchSound();
+    updateEconomyHUD();
+    renderShop();
+  }
+
+  function buyOrEquipRod(rodId) {
+    const rod = FISHING_RODS.find(r => r.id === rodId);
+    if (!rod) return;
+    if (!econData.ownedRods.includes(rodId)) {
+      if (econData.money < rod.price) return;
+      econData.money -= rod.price;
+      econData.ownedRods.push(rodId);
+      econData.equippedRod = rodId;
+      saveEconomy();
+      playCatchSound();
+    } else {
+      econData.equippedRod = rodId;
+      saveEconomy();
+    }
+    updateEconomyHUD();
+    renderShop();
+  }
+
+  function renderShop() {
+    updateEconomyHUD();
+    const canExchange = econData.points >= 100;
+    btnExchange100.disabled = !canExchange;
+    btnExchangeAll.disabled = !canExchange;
+
+    rodsGrid.innerHTML = '';
+    FISHING_RODS.forEach(rod => {
+      const owned = econData.ownedRods.includes(rod.id);
+      const equipped = econData.equippedRod === rod.id;
+      const canAfford = econData.money >= rod.price;
+
+      const card = document.createElement('div');
+      card.className = `rod-item ${equipped ? 'equipped' : ''}`;
+
+      const btnClass = equipped ? 'rod-btn equipped' : (owned ? 'rod-btn equip' : 'rod-btn');
+      const btnText = equipped ? 'AKTYWNA WĘDKA' : (owned ? 'WYPOSAŻ' : `KUP ZA $${rod.price}`);
+      const btnDisabled = equipped || (!owned && !canAfford);
+
+      card.innerHTML = `
+        <div>
+          <div class="rod-top">
+            <div class="rod-name">${rod.name}</div>
+            <div class="rod-swatch" style="background:${rod.blankColor};"></div>
+          </div>
+          <div class="rod-stats">
+            ${rod.desc}<br>
+            Wytrzymałość żyłki: <b>${rod.redBreakTime.toFixed(1)}s</b> · Tempo: <b>${Math.round(rod.pullSpeedMult * 100)}%</b>
+          </div>
+        </div>
+        <button class="${btnClass}" ${btnDisabled ? 'disabled' : ''}>${btnText}</button>
+      `;
+
+      const btn = card.querySelector('button');
+      btn.addEventListener('click', () => buyOrEquipRod(rod.id));
+      rodsGrid.appendChild(card);
+    });
+  }
+
+  shopToggle.addEventListener('click', () => {
+    renderShop();
+    shopModal.style.display = 'flex';
+  });
+  btnCloseShop.addEventListener('click', () => {
+    shopModal.style.display = 'none';
+  });
+  shopModal.addEventListener('click', (e) => {
+    if (e.target === shopModal) shopModal.style.display = 'none';
+  });
+  btnExchange100.addEventListener('click', () => exchangePoints(1));
+  btnExchangeAll.addEventListener('click', () => exchangePoints('all'));
+
   // Start gry
+  updateEconomyHUD();
   updateButtons();
   requestAnimationFrame(loop);
 })();
