@@ -837,10 +837,199 @@
     }
   }
 
+
+  /* Poprawka klikalności na urządzeniach mobilnych */
+  #hud-top button,
+  #shop-toggle,
+  #index-toggle,
+  #sound-toggle,
+  #map-toggle,
+  #btn-close-map,
+  #btn-close-shop,
+  #btn-close-index,
+  .zone-card,
+  .exchange-btn,
+  .rod-btn,
+  .catch-choice-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+  }
+  #hud-top {
+    z-index: 40;
+  }
+  #map-modal, #shop-modal, #index-modal {
+    touch-action: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .shop-body, .index-grid, .map-zones {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
   #btn-continue:active {
     transform: translateY(3px);
     box-shadow: 0 2px 0 #111;
   }
+
+  /* Poprawka skalowania i "ścisku" na telefonach (v12) */
+  @media (max-width: 760px) {
+    #hud-top {
+      top: max(6px, env(safe-area-inset-top));
+      left: 6px;
+      right: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hud-box {
+      padding: 5px 8px;
+      font-size: 11px;
+      border-width: 2px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+    }
+    #stats-box {
+      order: 1;
+      text-align: left;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .xp-row {
+      justify-content: flex-start;
+      margin-top: 3px;
+      gap: 4px;
+    }
+    .xp-bar-track {
+      width: 64px;
+      height: 8px;
+    }
+    #hud-top > div:last-child {
+      order: 2;
+      gap: 5px !important;
+      flex-wrap: nowrap !important;
+    }
+    #shop-toggle, #index-toggle, #sound-toggle {
+      padding: 6px 8px;
+      font-size: 11px;
+      border-width: 2px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+    }
+    #status-banner {
+      order: 3;
+      width: 100%;
+      max-width: none;
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+    #reeling-ui {
+      top: 96px;
+      width: min(94vw, 380px);
+      padding: 8px 10px;
+      gap: 8px;
+      border-width: 3px;
+    }
+    .bar-label {
+      font-size: 11px;
+    }
+    .bar-track {
+      height: 16px;
+      border-width: 2px;
+    }
+    #controls {
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: min(96vw, 460px);
+      gap: 8px;
+    }
+    .action-btn {
+      min-height: 52px;
+      padding: 8px 4px;
+      font-size: 14px;
+      border-width: 3px;
+      box-shadow: 0 4px 0 #111, inset 0 3px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(0,0,0,0.28);
+    }
+    .action-btn .key-hint {
+      display: none;
+    }
+    #map-toggle {
+      width: 78px;
+      height: 50px;
+      left: 8px;
+      bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px));
+      border-width: 3px;
+    }
+    .map-badge {
+      font-size: 9px;
+      padding: 1px 2px;
+    }
+    .catch-card {
+      width: min(94vw, 330px);
+      padding: 12px;
+    }
+    #catch-modal {
+      padding-top: 100px;
+    }
+    .fish-stats {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .catch-choice-btn {
+      padding: 10px 6px;
+      font-size: 13px;
+    }
+  }
+
+  /* Dodatkowe dostosowanie dla trybu poziomego na niskich ekranach telefonów */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #hud-top {
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      gap: 6px;
+    }
+    .hud-box {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+    #shop-toggle, #index-toggle, #sound-toggle {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    #status-banner {
+      font-size: 11px;
+      padding: 4px 8px;
+      max-width: 320px;
+    }
+    #reeling-ui {
+      top: 54px;
+      padding: 6px 10px;
+      gap: 6px;
+      width: min(86vw, 360px);
+    }
+    .bar-track {
+      height: 14px;
+    }
+    #controls {
+      bottom: 8px;
+      width: min(72vw, 420px);
+      gap: 8px;
+    }
+    .action-btn {
+      min-height: 44px;
+      padding: 6px 6px;
+      font-size: 13px;
+    }
+    .action-btn .key-hint {
+      display: none;
+    }
+    #map-toggle {
+      width: 82px;
+      height: 52px;
+      left: 8px;
+      bottom: 8px;
+    }
+  }
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2163a8">
@@ -2548,15 +2737,23 @@
   btnReel.addEventListener('pointerdown', startReeling);
   btnReel.addEventListener('pointerup', stopReeling);
   btnReel.addEventListener('pointercancel', stopReeling);
-  window.addEventListener('pointerup', stopReeling);
-  window.addEventListener('pointercancel', stopReeling);
+  window.addEventListener('pointerup', (e) => {
+    if (isReeling || activeReelPointers.size > 0) stopReeling(e);
+  });
+  window.addEventListener('pointercancel', (e) => {
+    if (isReeling || activeReelPointers.size > 0) stopReeling(e);
+  });
 
   btnReel.addEventListener('touchstart', startReeling, { passive: false });
   window.addEventListener('touchend', (e) => {
-    if (e.touches.length === 0) stopReeling(e);
+    if (e.touches.length === 0 && (isReeling || activeReelPointers.size > 0)) {
+      stopReeling(e);
+    }
   }, { passive: false });
   window.addEventListener('touchcancel', (e) => {
-    if (e.touches.length === 0) stopReeling(e);
+    if (e.touches.length === 0 && (isReeling || activeReelPointers.size > 0)) {
+      stopReeling(e);
+    }
   }, { passive: false });
 
   // Odblokowanie Web Audio na pierwszym dotyku w dowolnym miejscu ekranu
