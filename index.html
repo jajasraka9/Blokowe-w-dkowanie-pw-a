@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Blokowe Wędkowanie</title>
 <style>
   :root {
@@ -27,16 +27,21 @@
     padding: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background-color: #111;
     font-family: var(--font-pixel);
     color: #fff;
+    position: fixed;
+    inset: 0;
   }
 
   #game-container {
-    position: relative;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1816,14 +1821,27 @@
 
   function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
-    vw = window.innerWidth;
-    vh = window.innerHeight;
+    const container = document.getElementById('game-container');
+    const rect = container ? container.getBoundingClientRect() : null;
+    vw = Math.max(1, Math.round((rect && rect.width) || (window.visualViewport && window.visualViewport.width) || window.innerWidth));
+    vh = Math.max(1, Math.round((rect && rect.height) || (window.visualViewport && window.visualViewport.height) || window.innerHeight));
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  window.addEventListener('resize', resizeCanvas);
+  function scheduleResize() {
+    resizeCanvas();
+    setTimeout(resizeCanvas, 80);
+    setTimeout(resizeCanvas, 250);
+    setTimeout(resizeCanvas, 500);
+  }
+
+  window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleResize);
+  }
   resizeCanvas();
   generateWorld();
 
