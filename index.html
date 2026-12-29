@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Blokowe Wędkowanie</title>
+<style>
+  :root {
+    --ui-bg: rgba(20, 22, 26, 0.85);
+    --ui-border: #3a3f4a;
+    --ui-highlight: #f5f5f5;
+    --accent-cast: #4a90e2;
+    --accent-hook: #e74c3c;
+    --accent-reel: #2ecc71;
+    --font-pixel: 'Courier New', Courier, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #111;
+    font-family: var(--font-pixel);
+    color: #fff;
+  }
+
+  #game-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #1b222c;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* HUD - Górny pasek */
+  #hud-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .hud-box {
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255,255,255,0.1);
+    padding: 8px 14px;
+    font-weight: bold;
+    font-size: clamp(13px, 2.2vw, 17px);
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  #status-banner {
+    text-align: center;
+    flex-grow: 1;
+    max-width: 520px;
+    color: #ffe066;
+  }
+
+  #stats-box {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  #sound-toggle {
+    pointer-events: auto;
+    cursor: pointer;
+    background: var(--ui-bg);
+    border: 3px solid var(--ui-border);
+    color: #fff;
+    padding: 8px 12px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 16px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+  }
+
+  #sound-toggle:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  }
+
+  /* Panel minigry holowania */
+  #reeling-ui {
+    position: absolute;
+    top: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92vw, 480px);
+    background: var(--ui-bg);
+    border: 4px solid #222;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.15);
+    padding: 12px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .bar-track {
+    position: relative;
+    width: 100%;
+    height: 22px;
+    background: #141414;
+    border: 3px solid #555;
+    overflow: hidden;
+  }
+
+  /* Strefy napięcia żyłki */
+  #tension-zones {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  .zone-low { width: 12%; background: #2c3e50; }
+  .zone-green { width: 48%; background: #27ae60; }
+  .zone-yellow { width: 22%; background: #f1c40f; }
+  .zone-red { width: 18%; background: #e74c3c; }
+
+  #tension-marker {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 8px;
+    background: #fff;
+    border: 2px solid #000;
+    transform: translateX(-50%);
+    left: 30%;
+    box-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+
+  #danger-overlay {
+    position: absolute;
+    inset: 0;
+    border: 6px solid transparent;
+    pointer-events: none;
+    transition: border-color 0.1s;
+    z-index: 12;
+  }
+
+  #danger-overlay.red-alert {
+    border-color: rgba(231, 76, 60, 0.75);
+    box-shadow: inset 0 0 40px rgba(231, 76, 60, 0.45);
+  }
+
+  #distance-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #3498db, #5dade2);
+    border-right: 3px solid #fff;
+  }
+
+  #jerk-indicator {
+    color: #ff6b6b;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  #jerk-indicator.active {
+    opacity: 1;
+  }
+
+  /* Przyciski sterowania */
+  #controls {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: clamp(8px, 2.2vw, 18px);
+    z-index: 30;
+    width: min(96vw, 580px);
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .action-btn {
+    flex: 1;
+    max-width: 185px;
+    min-height: 62px;
+    padding: clamp(12px, 2.4vh, 18px) 8px;
+    font-family: var(--font-pixel);
+    font-size: clamp(14px, 3.2vw, 19px);
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+    border: 4px solid #111;
+    box-shadow: 0 6px 0 #111, inset 0 4px 0 rgba(255,255,255,0.28), inset 0 -4px 0 rgba(0,0,0,0.28);
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.05s, box-shadow 0.05s, filter 0.1s;
+  }
+
+  .action-btn .key-hint {
+    font-size: 11px;
+    opacity: 0.85;
+    font-weight: normal;
+  }
+
+  .action-btn:active, .action-btn.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #111, inset 0 2px 0 rgba(255,255,255,0.2);
+  }
+
+  .action-btn:disabled {
+    filter: grayscale(0.85) brightness(0.6);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  #btn-cast { background-color: var(--accent-cast); }
+  #btn-hook { background-color: var(--accent-hook); }
+  #btn-reel { background-color: var(--accent-reel); }
+
+  /* Karta złowionej ryby */
+  #catch-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  .catch-card {
+    background: #2b2d34;
+    border: 5px solid #111;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.65), inset 0 4px 0 rgba(255,255,255,0.15);
+    width: min(92vw, 380px);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .catch-card h2 {
+    margin: 0 0 12px 0;
+    color: #ffe066;
+    font-size: 22px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  #fish-preview {
+    width: 180px;
+    height: 110px;
+    margin: 0 auto 14px auto;
+    background: #1b2c3b;
+    border: 3px solid #111;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .fish-stats {
+    background: #1c1e24;
+    border: 3px solid #111;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .fish-stats span {
+    float: right;
+    color: #7bed9f;
+    font-weight: bold;
+  }
+
+  #btn-continue {
+    width: 100%;
+    padding: 14px;
+    font-family: var(--font-pixel);
+    font-size: 18px;
+    font-weight: bold;
+    background: #2ecc71;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    border: 4px solid #111;
+    box-shadow: 0 5px 0 #111, inset 0 3px 0 rgba(255,255,255,0.3);
+    cursor: pointer;
+  }
+
+  #btn-continue:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #111;
+  }
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2163a8">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="gameCanvas"></canvas>
+  <div id="danger-overlay"></div>
+
+  <!-- Górny HUD -->
+  <div id="hud-top">
+    <div id="stats-box" class="hud-box">
+      RYBY: <span id="fish-count">0</span><br>
+      PKT: <span id="score-count">0</span>
+    </div>
+    <div id="status-banner" class="hud-box">Naciśnij ZARZUĆ</div>
+    <button id="sound-toggle" title="Włącz/wyłącz dźwięk">🔊</button>
+  </div>
+
+  <!-- Paski holowania -->
+  <div id="reeling-ui">
+    <div>
+      <div class="bar-label">
+        <span>NAPIĘCIE ŻYŁKI</span>
+        <span id="jerk-indicator">! SZARPIE !</span>
+      </div>
+      <div class="bar-track">
+        <div id="tension-zones">
+          <div class="zone-low"></div>
+          <div class="zone-green"></div>
+          <div class="zone-yellow"></div>
+          <div class="zone-red"></div>
+        </div>
+        <div id="tension-marker"></div>
+      </div>
+    </div>
+    <div>
+      <div class="bar-label">
+        <span>ODLEGŁOŚĆ</span>
+        <span id="distance-text">15.0 m</span>
+      </div>
+      <div class="bar-track">
+        <div id="distance-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Przyciski sterowania -->
+  <div id="controls">
+    <button id="btn-cast" class="action-btn">
+      <span>ZARZUĆ</span>
+      <span class="key-hint">[SPACJA]</span>
+    </button>
+    <button id="btn-hook" class="action-btn">
+      <span>ZATNIJ</span>
+      <span class="key-hint">[E]</span>
+    </button>
+    <button id="btn-reel" class="action-btn">
+      <span>ZWIJAJ</span>
+      <span class="key-hint">[R]</span>
+    </button>
+  </div>
+
+  <!-- Karta złowionej ryby -->
+  <div id="catch-modal">
+    <div class="catch-card">
+      <h2>ZŁOWIONA RYBA!</h2>
+      <canvas id="fish-preview" width="180" height="110"></canvas>
+      <div class="fish-stats">
+        Gatunek: <span id="card-name">-</span><br>
+        Długość: <span id="card-length">-</span><br>
+        Waga: <span id="card-weight">-</span><br>
+        Punkty: <span id="card-points">-</span>
+      </div>
+      <button id="btn-continue">ŁÓW DALEJ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. KONFIGURACJA I GATUNKI RYB
+  // =========================================================
+  const FISH_SPECIES = [
+    {
+      name: 'Okoń',
+      minLen: 18, maxLen: 38,
+      minWeight: 0.25, maxWeight: 1.2,
+      strength: 0.75,      // Siła ciągnięcia / szarpania
+      basePoints: 100,
+      startDist: 11,
+      bodyColor: '#5c8a3a',
+      bellyColor: '#d9d2a6',
+      finColor: '#d64933',
+      stripeColor: '#2d4720',
+      chance: 0.40
+    },
+    {
+      name: 'Pstrąg',
+      minLen: 26, maxLen: 55,
+      minWeight: 0.5, maxWeight: 2.8,
+      strength: 1.0,
+      basePoints: 180,
+      startDist: 14,
+      bodyColor: '#6d8f7e',
+      bellyColor: '#e6e8e0',
+      finColor: '#b57b5b',
+      stripeColor: '#d15a7c',
+      chance: 0.28
+    },
+    {
+      name: 'Karp',
+      minLen: 35, maxLen: 78,
+      minWeight: 1.8, maxWeight: 9.5,
+      strength: 1.25,
+      basePoints: 260,
+      startDist: 16,
+      bodyColor: '#b88b4a',
+      bellyColor: '#e8d4a2',
+      finColor: '#8c5e35',
+      stripeColor: '#7a5628',
+      chance: 0.20
+    },
+    {
+      name: 'Szczupak',
+      minLen: 48, maxLen: 108,
+      minWeight: 2.2, maxWeight: 12.0,
+      strength: 1.5,
+      basePoints: 400,
+      startDist: 19,
+      bodyColor: '#486b43',
+      bellyColor: '#d8dec5',
+      finColor: '#a65a3c',
+      stripeColor: '#b9c97b',
+      chance: 0.12
+    }
+  ];
+
+  // Stany gry
+  const STATE = {
+    IDLE: 'IDLE',
+    CASTING: 'CASTING',
+    WAITING: 'WAITING',
+    BITE: 'BITE',
+    REELING: 'REELING',
+    CAUGHT: 'CAUGHT',
+    ESCAPED: 'ESCAPED'
+  };
+
+  // Elementy DOM
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const statusBanner = document.getElementById('status-banner');
+  const fishCountEl = document.getElementById('fish-count');
+  const scoreCountEl = document.getElementById('score-count');
+  const soundToggle = document.getElementById('sound-toggle');
+
+  const btnCast = document.getElementById('btn-cast');
+  const btnHook = document.getElementById('btn-hook');
+  const btnReel = document.getElementById('btn-reel');
+  const btnContinue = document.getElementById('btn-continue');
+
+  const reelingUI = document.getElementById('reeling-ui');
+  const tensionMarker = document.getElementById('tension-marker');
+  const distanceFill = document.getElementById('distance-fill');
+  const distanceText = document.getElementById('distance-text');
+  const jerkIndicator = document.getElementById('jerk-indicator');
+  const dangerOverlay = document.getElementById('danger-overlay');
+
+  const catchModal = document.getElementById('catch-modal');
+  const fishPreview = document.getElementById('fish-preview');
+  const cardName = document.getElementById('card-name');
+  const cardLength = document.getElementById('card-length');
+  const cardWeight = document.getElementById('card-weight');
+  const cardPoints = document.getElementById('card-points');
+
+  // =========================================================
+  // 2. SYSTEM DŹWIĘKOWY (Web Audio API)
+  // =========================================================
+  let audioCtx = null;
+  let soundEnabled = true;
+  let tensionSoundTimer = 0;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playSplashSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    // Krótki szum wody
+    const bufferSize = audioCtx.sampleRate * 0.25;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.25);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(now);
+  }
+
+  function playBiteSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    [520, 740].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+      gain.gain.setValueAtTime(0.12, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.09 + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.1);
+    });
+  }
+
+  function playTensionSound(tension) {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const freq = 180 + tension * 5.2;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  }
+
+  function playCatchSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const notes = [440, 554.37, 659.25, 880];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.1);
+      gain.gain.setValueAtTime(0.1, now + i * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.22);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.1);
+      osc.stop(now + i * 0.1 + 0.23);
+    });
+  }
+
+  function playFailSound() {
+    if (!soundEnabled || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  }
+
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+    initAudio();
+  });
+
+  // =========================================================
+  // 3. STAN GRY I ZMIENNE
+  // =========================================================
+  let state = STATE.IDLE;
+  let fishCaught = 0;
+  let totalScore = 0;
+  let time = 0;
+  let lastFrame = performance.now();
+
+  // Scena / geometria wirtualna (skalowana na canvas)
+  let vw = 800;
+  let vh = 600;
+  let trees = [];
+  let rocks = [];
+  let clouds = [];
+  let ripples = [];
+  let particles = [];
+
+  // Wędka i spławik
+  let rodCastAnim = 0;     // 0 = spoczynek, 1 = zamach
+  let bobber = {
+    x: 0.5, y: 0.62,       // znormalizowane współrzędne na ekranie
+    startX: 0.5, startY: 0.6,
+    targetX: 0.5, targetY: 0.62,
+    castProgress: 0,
+    sinkOffset: 0,
+    visible: false
+  };
+
+  // Mechanika brań
+  let waitTimer = 0;
+  let nibbleTimer = 0;
+  let biteWindow = 0;
+  let escapeCooldown = 0;
+
+  // Mechanika holowania
+  let currentFish = null;
+  let tension = 35;        // 0 - 100
+  let distance = 15;       // metry
+  let maxDistance = 15;
+  let isReeling = false;
+  let redZoneTimer = 0;
+  let jerkTimer = 0;
+  let isJerking = false;
+
+  // =========================================================
+  // 4. GENEROWANIE ŚWIATA (BLOKOWY KRAJOBRAZ)
+  // =========================================================
+  function generateWorld() {
+    trees = [];
+    rocks = [];
+    clouds = [];
+
+    // Drzewa wokół jeziora (lewa, prawa strona i daleki brzeg)
+    const treePositions = [
+      { x: 0.04, y: 0.44, scale: 1.3 },
+      { x: 0.11, y: 0.43, scale: 1.0 },
+      { x: 0.19, y: 0.42, scale: 0.85 },
+      { x: 0.27, y: 0.415, scale: 0.72 },
+      { x: 0.36, y: 0.41, scale: 0.65 },
+      { x: 0.48, y: 0.41, scale: 0.6 },
+      { x: 0.62, y: 0.41, scale: 0.68 },
+      { x: 0.72, y: 0.415, scale: 0.75 },
+      { x: 0.81, y: 0.425, scale: 0.9 },
+      { x: 0.89, y: 0.435, scale: 1.1 },
+      { x: 0.96, y: 0.45, scale: 1.35 }
+    ];
+
+    treePositions.forEach((p, idx) => {
+      trees.push({
+        x: p.x,
+        y: p.y,
+        scale: p.scale,
+        variant: idx % 2 // 0 = świerk/sosna, 1 = dąb blokowy
+      });
+    });
+
+    // Kamienie nad brzegiem
+    rocks = [
+      { x: 0.14, y: 0.48, w: 34, h: 18 },
+      { x: 0.24, y: 0.45, w: 26, h: 14 },
+      { x: 0.76, y: 0.46, w: 32, h: 16 },
+      { x: 0.86, y: 0.49, w: 40, h: 20 },
+      { x: 0.08, y: 0.88, w: 58, h: 32 },
+      { x: 0.92, y: 0.86, w: 64, h: 34 }
+    ];
+
+    // Chmury blokowe
+    for (let i = 0; i < 6; i++) {
+      clouds.push({
+        x: Math.random(),
+        y: 0.06 + Math.random() * 0.16,
+        w: 70 + Math.random() * 90,
+        h: 18 + Math.random() * 14,
+        speed: 0.008 + Math.random() * 0.01
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    canvas.width = Math.floor(vw * dpr);
+    canvas.height = Math.floor(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  generateWorld();
+
+  // =========================================================
+  // 5. LOGIKA GRY
+  // =========================================================
+  function setStatus(text, color = '#ffe066') {
+    statusBanner.textContent = text;
+    statusBanner.style.color = color;
+  }
+
+  function updateButtons() {
+    btnCast.disabled = !(state === STATE.IDLE);
+    btnHook.disabled = !(state === STATE.WAITING || state === STATE.BITE);
+    btnReel.disabled = !(state === STATE.REELING);
+  }
+
+  function spawnRipple(x, y, maxR = 26) {
+    ripples.push({ x, y, r: 3, maxR, alpha: 0.9 });
+  }
+
+  function spawnSplashParticles(x, y, count = 12, color = '#c7ecff') {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 40 + Math.random() * 90;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 65,
+        life: 0.35 + Math.random() * 0.25,
+        maxLife: 0.6,
+        size: 4 + Math.random() * 4,
+        color
+      });
+    }
+  }
+
+  function pickRandomFish() {
+    const r = Math.random();
+    let acc = 0;
+    let chosen = FISH_SPECIES[0];
+    for (const sp of FISH_SPECIES) {
+      acc += sp.chance;
+      if (r <= acc) {
+        chosen = sp;
+        break;
+      }
+    }
+    const lenRatio = Math.random();
+    const length = Math.round(chosen.minLen + lenRatio * (chosen.maxLen - chosen.minLen));
+    const weight = +(chosen.minWeight + lenRatio * (chosen.maxWeight - chosen.minWeight)).toFixed(2);
+    const points = Math.round(chosen.basePoints * (0.75 + lenRatio * 0.75));
+    return {
+      ...chosen,
+      length,
+      weight,
+      points
+    };
+  }
+
+  function castLine() {
+    initAudio();
+    if (state !== STATE.IDLE) return;
+
+    state = STATE.CASTING;
+    rodCastAnim = 1.0;
+    bobber.visible = true;
+    bobber.castProgress = 0;
+    bobber.sinkOffset = 0;
+    bobber.startX = 0.68;
+    bobber.startY = 0.56;
+    // Losowe miejsce na tafli jeziora
+    bobber.targetX = 0.28 + Math.random() * 0.44;
+    bobber.targetY = 0.52 + Math.random() * 0.18;
+
+    setStatus('Zarzucanie...', '#a8d8ff');
+    updateButtons();
+  }
+
+  function hookFish() {
+    initAudio();
+    if (state === STATE.WAITING) {
+      // Zbyt wczesne zacięcie
+      fishEscaped('Zbyt wcześnie! Ryba uciekła.');
+      return;
+    }
+    if (state !== STATE.BITE) return;
+
+    // Udane zacięcie -> start holowania
+    currentFish = pickRandomFish();
+    state = STATE.REELING;
+    distance = currentFish.startDist;
+    maxDistance = currentFish.startDist;
+    tension = 36;
+    redZoneTimer = 0;
+    isJerking = false;
+    jerkTimer = 1.0 + Math.random() * 1.4;
+    isReeling = false;
+
+    reelingUI.style.display = 'flex';
+    setStatus(`Haczyk siedzi! Utrzymuj napięcie (${currentFish.name})`, '#7bed9f');
+    spawnSplashParticles(bobber.x * vw, bobber.y * vh, 16, '#ffffff');
+    playSplashSound();
+    updateButtons();
+  }
+
+  function fishEscaped(message) {
+    state = STATE.ESCAPED;
+    bobber.visible = false;
+    isReeling = false;
+    reelingUI.style.display = 'none';
+    dangerOverlay.classList.remove('red-alert');
+    setStatus(message, '#ff6b6b');
+    playFailSound();
+    escapeCooldown = 1.8;
+    updateButtons();
+  }
+
+  function fishCaughtSuccess() {
+    state = STATE.CAUGHT;
+    bobber.visible = false;
+    isReeling = false;
+    reelingUI.style.display = 'none';
+    dangerOverlay.classList.remove('red-alert');
+
+    fishCaught++;
+    totalScore += currentFish.points;
+    fishCountEl.textContent = fishCaught;
+    scoreCountEl.textContent = totalScore;
+
+    cardName.textContent = currentFish.name;
+    cardLength.textContent = `${currentFish.length} cm`;
+    cardWeight.textContent = `${currentFish.weight.toFixed(2)} kg`;
+    cardPoints.textContent = `+${currentFish.points} pkt`;
+
+    drawFishPreview(currentFish);
+    catchModal.style.display = 'flex';
+    setStatus('Złowiono rybę!', '#7bed9f');
+    playCatchSound();
+    updateButtons();
+  }
+
+  function resetToIdle() {
+    catchModal.style.display = 'none';
+    state = STATE.IDLE;
+    bobber.visible = false;
+    isReeling = false;
+    reelingUI.style.display = 'none';
+    dangerOverlay.classList.remove('red-alert');
+    setStatus('Naciśnij ZARZUĆ', '#ffe066');
+    updateButtons();
+  }
+
+  // =========================================================
+  // 6. RYSOWANIE KARTY RYBY (PIKSELOWY PODGLĄD)
+  // =========================================================
+  function drawFishPreview(fish) {
+    const pctx = fishPreview.getContext('2d');
+    const w = fishPreview.width;
+    const h = fishPreview.height;
+    pctx.clearRect(0, 0, w, h);
+
+    // Tło kratkowane wodne
+    pctx.fillStyle = '#1f364d';
+    pctx.fillRect(0, 0, w, h);
+    pctx.fillStyle = '#26425e';
+    for (let y = 0; y < h; y += 10) {
+      for (let x = (y % 20 === 0 ? 0 : 10); x < w; x += 20) {
+        pctx.fillRect(x, y, 10, 10);
+      }
+    }
+
+    const px = 8; // rozmiar piksela ryby
+    const ox = 42;
+    const oy = 30;
+
+    // Płetwa ogonowa
+    pctx.fillStyle = fish.finColor;
+    pctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
+    pctx.fillRect(ox - px * 3, oy, px, px * 2);
+    pctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
+
+    // Płetwa grzbietowa i brzuszna
+    pctx.fillRect(ox + px * 3, oy - px, px * 4, px);
+    pctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
+
+    // Korpus
+    pctx.fillStyle = fish.bodyColor;
+    pctx.fillRect(ox, oy, px * 10, px * 5);
+    pctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
+
+    // Brzuch
+    pctx.fillStyle = fish.bellyColor;
+    pctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
+
+    // Paski / wzór
+    pctx.fillStyle = fish.stripeColor;
+    for (let i = 2; i <= 7; i += 2) {
+      pctx.fillRect(ox + px * i, oy, px, px * 3);
+    }
+
+    // Oko
+    pctx.fillStyle = '#fff';
+    pctx.fillRect(ox + px * 9, oy + px, px, px);
+    pctx.fillStyle = '#111';
+    pctx.fillRect(ox + px * 9 + 4, oy + px + 2, 4, 4);
+  }
+
+  // =========================================================
+  // 7. PĘTLA AKTUALIZACJI (UPDATE)
+  // =========================================================
+  function update(dt) {
+    time += dt;
+
+    // Chmury
+    for (const c of clouds) {
+      c.x += c.speed * dt;
+      if (c.x > 1.2) c.x = -0.25;
+    }
+
+    // Kręgi na wodzie
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 28 * dt;
+      rp.alpha -= 0.75 * dt;
+      if (rp.alpha <= 0 || rp.r >= rp.maxR) ripples.splice(i, 1);
+    }
+
+    // Cząsteczki
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Animacja zamachu wędki
+    if (rodCastAnim > 0) {
+      rodCastAnim = Math.max(0, rodCastAnim - dt * 2.8);
+    }
+
+    // Maszyna stanów
+    if (state === STATE.CASTING) {
+      bobber.castProgress += dt * 1.9;
+      const t = Math.min(1, bobber.castProgress);
+      bobber.x = bobber.startX + (bobber.targetX - bobber.startX) * t;
+      bobber.y = bobber.startY + (bobber.targetY - bobber.startY) * t - Math.sin(t * Math.PI) * 0.22;
+
+      if (t >= 1) {
+        bobber.x = bobber.targetX;
+        bobber.y = bobber.targetY;
+        state = STATE.WAITING;
+        waitTimer = 2.0 + Math.random() * 5.0; // 2 do 7 sekund
+        nibbleTimer = 0.8 + Math.random() * 1.2;
+        playSplashSound();
+        spawnRipple(bobber.x * vw, bobber.y * vh, 34);
+        spawnSplashParticles(bobber.x * vw, bobber.y * vh, 10);
+        setStatus('Czekaj na branie...', '#d2e9ff');
+        updateButtons();
+      }
+    } else if (state === STATE.WAITING) {
+      waitTimer -= dt;
+      nibbleTimer -= dt;
+      if (nibbleTimer <= 0 && waitTimer > 0.4) {
+        // Lekkie drganie spławika przed braniem
+        bobber.sinkOffset = 5;
+        spawnRipple(bobber.x * vw, bobber.y * vh, 16);
+        nibbleTimer = 1.0 + Math.random() * 1.5;
+      } else {
+        bobber.sinkOffset *= Math.pow(0.08, dt);
+      }
+
+      if (waitTimer <= 0) {
+        state = STATE.BITE;
+        biteWindow = 1.5;
+        bobber.sinkOffset = 18;
+        playBiteSound();
+        spawnRipple(bobber.x * vw, bobber.y * vh, 42);
+        spawnSplashParticles(bobber.x * vw, bobber.y * vh, 14, '#ffffff');
+        setStatus('Ryba bierze! ZATNIJ!', '#ff5e57');
+        updateButtons();
+      }
+    } else if (state === STATE.BITE) {
+      biteWindow -= dt;
+      bobber.sinkOffset = 15 + Math.sin(time * 28) * 4;
+      if (biteWindow <= 0) {
+        fishEscaped('Zbyt późno! Ryba uciekła.');
+      }
+    } else if (state === STATE.REELING) {
+      // Losowe szarpanie ryby
+      jerkTimer -= dt;
+      if (jerkTimer <= 0) {
+        isJerking = !isJerking;
+        jerkTimer = isJerking
+          ? 0.5 + Math.random() * 0.7
+          : 1.0 + Math.random() * 1.5;
+        if (isJerking) {
+          spawnSplashParticles(bobber.x * vw, bobber.y * vh, 10, '#e3f6ff');
+          spawnRipple(bobber.x * vw, bobber.y * vh, 30);
+        }
+      }
+
+      jerkIndicator.classList.toggle('active', isJerking);
+
+      const strength = currentFish.strength;
+      if (isReeling) {
+        tension += (24 + (isJerking ? 28 * strength : 6)) * dt;
+        // Przyciąganie ryby (szybsze, gdy nie szarpie)
+        const pullSpeed = isJerking ? 1.1 / strength : 3.1 / (0.65 + strength * 0.35);
+        distance -= pullSpeed * dt;
+      } else {
+        tension -= (isJerking ? 8 : 26) * dt;
+        // Ryba lekko się oddala, gdy gracz nie zwija
+        distance += (isJerking ? 1.6 * strength : 0.7) * dt;
+      }
+
+      // Delikatne przybliżanie spławika w stronę brzegu
+      distance = Math.min(maxDistance + 4, Math.max(0, distance));
+      const progress = 1 - Math.min(1, distance / maxDistance);
+      bobber.y = bobber.targetY + progress * (0.82 - bobber.targetY);
+      bobber.x = bobber.targetX + Math.sin(time * (isJerking ? 16 : 5)) * 0.015;
+      bobber.sinkOffset = isJerking ? 10 : 4;
+
+      // Dźwięk napięcia żyłki
+      tensionSoundTimer -= dt;
+      if ((isReeling || isJerking) && tensionSoundTimer <= 0) {
+        playTensionSound(tension);
+        tensionSoundTimer = isJerking ? 0.08 : 0.14;
+      }
+
+      // Sprawdzanie stref napięcia
+      tension = Math.max(0, Math.min(100, tension));
+      tensionMarker.style.left = `${tension}%`;
+      distanceFill.style.width = `${Math.max(0, Math.min(100, (distance / maxDistance) * 100))}%`;
+      distanceText.textContent = `${distance.toFixed(1)} m`;
+
+      if (tension >= 82) {
+        redZoneTimer += dt;
+        dangerOverlay.classList.add('red-alert');
+        if (redZoneTimer >= 1.35) {
+          fishEscaped('Żyłka się zerwała!');
+          return;
+        }
+      } else {
+        redZoneTimer = Math.max(0, redZoneTimer - dt * 1.5);
+        dangerOverlay.classList.remove('red-alert');
+      }
+
+      if (tension <= 0.1) {
+        fishEscaped('Zbyt luźna żyłka! Ryba się odpięła.');
+        return;
+      }
+
+      if (distance <= 0) {
+        fishCaughtSuccess();
+        return;
+      }
+    } else if (state === STATE.ESCAPED) {
+      escapeCooldown -= dt;
+      if (escapeCooldown <= 0) {
+        resetToIdle();
+      }
+    }
+  }
+
+  // =========================================================
+  // 8. RENDEROWANIE SCENY (PIKSELOWY, BLOKOWY STYL)
+  // =========================================================
+  function drawSkyAndClouds() {
+    const horizonY = Math.floor(vh * 0.42);
+    // Gradient pasowy nieba w stylu blokowym
+    const skyBands = ['#4f93e0', '#5fa2e8', '#74b4f0', '#8ec5f5', '#a9d7fa'];
+    const bandH = Math.ceil(horizonY / skyBands.length);
+    skyBands.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, i * bandH, vw, bandH + 1);
+    });
+
+    // Kwadratowe słońce
+    const sunSize = Math.max(46, Math.min(72, vw * 0.08));
+    const sunX = vw * 0.78;
+    const sunY = vh * 0.12;
+    ctx.fillStyle = '#fff5b8';
+    ctx.fillRect(sunX, sunY, sunSize, sunSize);
+    ctx.fillStyle = '#ffe66d';
+    ctx.fillRect(sunX + 6, sunY + 6, sunSize - 12, sunSize - 12);
+
+    // Chmury
+    clouds.forEach(c => {
+      const cx = c.x * vw;
+      const cy = c.y * vh;
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fillRect(cx, cy, c.w, c.h);
+      ctx.fillStyle = 'rgba(220,232,245,0.88)';
+      ctx.fillRect(cx + 4, cy + c.h - 5, c.w - 4, 5);
+    });
+  }
+
+  function drawTerrainAndTrees() {
+    const horizonY = Math.floor(vh * 0.42);
+    const waterTopY = Math.floor(vh * 0.46);
+
+    // Daleki pas trawy i ziemi
+    ctx.fillStyle = '#4e9137';
+    ctx.fillRect(0, horizonY - 12, vw, waterTopY - horizonY + 18);
+    ctx.fillStyle = '#3d732b';
+    for (let x = 0; x < vw; x += 32) {
+      ctx.fillRect(x, horizonY - 12, 16, 6);
+    }
+
+    // Drzewa blokowe
+    trees.forEach(t => {
+      const tx = Math.floor(t.x * vw);
+      const ty = Math.floor(t.y * vh);
+      const s = t.scale * Math.max(0.75, Math.min(1.25, vw / 900));
+
+      // Pień
+      const tw = 16 * s;
+      const th = 52 * s;
+      ctx.fillStyle = '#6b472a';
+      ctx.fillRect(tx - tw / 2, ty - th, tw, th);
+      ctx.fillStyle = '#52361f';
+      ctx.fillRect(tx, ty - th, tw / 2, th);
+
+      if (t.variant === 0) {
+        // Świerk blokowy
+        ctx.fillStyle = '#255c2b';
+        ctx.fillRect(tx - 34 * s, ty - th - 10 * s, 68 * s, 26 * s);
+        ctx.fillStyle = '#2e7035';
+        ctx.fillRect(tx - 26 * s, ty - th - 32 * s, 52 * s, 24 * s);
+        ctx.fillStyle = '#3b8742';
+        ctx.fillRect(tx - 16 * s, ty - th - 52 * s, 32 * s, 22 * s);
+      } else {
+        // Dąb blokowy
+        ctx.fillStyle = '#2f6e27';
+        ctx.fillRect(tx - 32 * s, ty - th - 24 * s, 64 * s, 40 * s);
+        ctx.fillStyle = '#408f34';
+        ctx.fillRect(tx - 26 * s, ty - th - 40 * s, 52 * s, 22 * s);
+        ctx.fillStyle = '#52ad42';
+        ctx.fillRect(tx - 22 * s, ty - th - 36 * s, 16 * s, 12 * s);
+      }
+    });
+  }
+
+  function drawLake() {
+    const waterTopY = Math.floor(vh * 0.46);
+    const shoreY = Math.floor(vh * 0.87);
+
+    // Głębia wody
+    ctx.fillStyle = '#2163a8';
+    ctx.fillRect(0, waterTopY, vw, shoreY - waterTopY);
+
+    // Animowane pikselowe pasy wody
+    const rows = 10;
+    const rowH = (shoreY - waterTopY) / rows;
+    for (let r = 0; r < rows; r++) {
+      const y = waterTopY + r * rowH;
+      const offset = Math.sin(time * 2.2 + r * 0.85) * 18;
+      ctx.fillStyle = r % 2 === 0 ? 'rgba(65, 145, 224, 0.35)' : 'rgba(28, 78, 138, 0.28)';
+      for (let x = -40; x < vw + 40; x += 90) {
+        ctx.fillRect(x + offset, y + 4, 48, Math.max(4, rowH * 0.3));
+      }
+    }
+
+    // Jaśniejsze odbicia
+    ctx.fillStyle = 'rgba(210, 240, 255, 0.35)';
+    for (let i = 0; i < 8; i++) {
+      const rx = ((i * 150 + Math.floor(time * 24)) % (vw + 80)) - 40;
+      const ry = waterTopY + 18 + (i % 5) * ((shoreY - waterTopY - 30) / 5);
+      ctx.fillRect(rx, ry, 28, 4);
+    }
+
+    // Brzeg trawiasty / ziemia na pierwszym planie
+    ctx.fillStyle = '#5c3f26';
+    ctx.fillRect(0, shoreY, vw, vh - shoreY);
+    ctx.fillStyle = '#4f9638';
+    ctx.fillRect(0, shoreY - 12, vw, 20);
+    ctx.fillStyle = '#65b548';
+    for (let x = 0; x < vw; x += 28) {
+      ctx.fillRect(x, shoreY - 12, 14, 8);
+    }
+
+    // Kamienie
+    rocks.forEach(rk => {
+      const rx = rk.x * vw - rk.w / 2;
+      const ry = rk.y * vh - rk.h / 2;
+      ctx.fillStyle = '#6e7378';
+      ctx.fillRect(rx, ry, rk.w, rk.h);
+      ctx.fillStyle = '#8b9196';
+      ctx.fillRect(rx + 4, ry + 3, rk.w - 10, rk.h / 2 - 2);
+      ctx.fillStyle = '#4a4e52';
+      ctx.fillRect(rx, ry + rk.h - 5, rk.w, 5);
+    });
+  }
+
+  function drawRipples() {
+    ripples.forEach(rp => {
+      ctx.save();
+      ctx.strokeStyle = `rgba(220, 245, 255, ${rp.alpha.toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawRodAndLine() {
+    const handX = vw * 0.80;
+    const handY = vh * 0.94;
+
+    // Lekkie kołysanie wędki
+    const idleSwayX = Math.sin(time * 2.0) * 5;
+    const idleSwayY = Math.cos(time * 1.6) * 4;
+    const reelShake = (state === STATE.REELING && (isReeling || isJerking))
+      ? Math.sin(time * 38) * (isJerking ? 8 : 3.5)
+      : 0;
+    const castPull = rodCastAnim * 55;
+
+    // Szczytówka wędki (ugina się w dół podczas holowania / szarpania)
+    const bend = (state === STATE.REELING)
+      ? (tension / 100) * 58 + (isJerking ? 24 : 0)
+      : 0;
+
+    const tipX = vw * 0.56 + idleSwayX + castPull * 0.85 + reelShake;
+    const tipY = vh * 0.36 + idleSwayY - castPull * 0.45 + bend;
+
+    // Punkt kontrolny krzywej wędki (realistyczne ugięcie)
+    const ctrlX = handX + (tipX - handX) * 0.48 + castPull * 0.25;
+    const ctrlY = handY + (tipY - handY) * 0.62 - bend * 0.45;
+
+    function getRodPoint(t) {
+      const mt = 1 - t;
+      return {
+        x: mt * mt * handX + 2 * mt * t * ctrlX + t * t * tipX,
+        y: mt * mt * handY + 2 * mt * t * ctrlY + t * t * tipY
+      };
+    }
+
+    // Żyłka
+    if (bobber.visible) {
+      const bx = bobber.x * vw;
+      const by = bobber.y * vh + bobber.sinkOffset + Math.sin(time * 3.5) * 2;
+      ctx.save();
+      ctx.strokeStyle = (state === STATE.REELING && tension > 80)
+        ? '#ff5e57'
+        : 'rgba(240, 248, 255, 0.9)';
+      ctx.lineWidth = (state === STATE.REELING && tension > 80) ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      const midX = (tipX + bx) / 2;
+      const sag = state === STATE.REELING ? Math.max(0, 24 - tension * 0.25) : 30;
+      const midY = (tipY + by) / 2 + sag;
+      ctx.quadraticCurveTo(midX, midY, bx, by - 4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Cień / obrys wędki (ciemniejsza baza dla wyraźnego kontrastu na tle nieba i wody)
+    const segments = 22;
+    for (let i = 0; i < segments; i++) {
+      const t = i / (segments - 1);
+      const p = getRodPoint(t);
+      const size = Math.max(5, 19 - t * 14);
+      ctx.fillStyle = '#1b1410';
+      ctx.fillRect(Math.round(p.x - size / 2 - 2), Math.round(p.y - size / 2 - 2), Math.round(size + 4), Math.round(size + 4));
+    }
+
+    // Segmenty wędki (korkowa rękojeść -> blank drewniany/grafitowy -> przelotki)
+    for (let i = 0; i < segments; i++) {
+      const t = i / (segments - 1);
+      const p = getRodPoint(t);
+      const size = Math.max(5, 19 - t * 14);
+
+      if (t < 0.22) {
+        // Rękojeść korkowa
+        ctx.fillStyle = (i % 2 === 0) ? '#c29b61' : '#a8804a';
+      } else if (t < 0.30) {
+        // Uchwyt kołowrotka (metalowy)
+        ctx.fillStyle = '#5c6670';
+      } else {
+        // Wędzisko (ciepły brąz / ciemny bambus)
+        ctx.fillStyle = (i % 3 === 0) ? '#6e4726' : '#8c5e35';
+      }
+      ctx.fillRect(Math.round(p.x - size / 2), Math.round(p.y - size / 2), Math.round(size), Math.round(size));
+
+      // Jasny refleks światła na górnej krawędzi
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(Math.round(p.x - size / 2), Math.round(p.y - size / 2), Math.round(size * 0.45), Math.round(size * 0.45));
+
+      // Przelotki (pierścienie) na żyłkę
+      if (i === 9 || i === 14 || i === 18 || i === 21) {
+        ctx.fillStyle = '#2d3436';
+        ctx.fillRect(Math.round(p.x - 4), Math.round(p.y + size / 2 - 2), 8, 6);
+        ctx.fillStyle = '#dfe6e9';
+        ctx.fillRect(Math.round(p.x - 2), Math.round(p.y + size / 2), 4, 3);
+      }
+    }
+
+    // Blokowy kołowrotek
+    const reelPt = getRodPoint(0.24);
+    const rx = Math.round(reelPt.x - 16);
+    const ry = Math.round(reelPt.y + 8);
+    ctx.fillStyle = '#1b1410';
+    ctx.fillRect(rx - 2, ry - 2, 24, 24);
+    ctx.fillStyle = '#4f5b66';
+    ctx.fillRect(rx, ry, 20, 20);
+    ctx.fillStyle = '#9aa5b1';
+    ctx.fillRect(rx + 4, ry + 4, 12, 12);
+    // Obracająca się korbka kołowrotka podczas zwijania
+    const crankAngle = (state === STATE.REELING && isReeling) ? time * 14 : 0.4;
+    const cx = rx + 10 + Math.cos(crankAngle) * 10;
+    const cy = ry + 10 + Math.sin(crankAngle) * 10;
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(Math.round(cx - 4), Math.round(cy - 4), 8, 8);
+
+    // Dłoń gracza i rękaw (blokowe)
+    const hx = Math.round(handX);
+    const hy = Math.round(handY);
+    ctx.fillStyle = '#1b1410';
+    ctx.fillRect(hx - 28, hy - 38, 56, 52);
+    ctx.fillStyle = '#d9a77c';
+    ctx.fillRect(hx - 24, hy - 34, 48, 44);
+    // Palce zaciśnięte na wędce
+    ctx.fillStyle = '#c49065';
+    ctx.fillRect(hx - 24, hy - 22, 48, 6);
+    ctx.fillRect(hx - 24, hy - 10, 48, 6);
+    // Rękaw
+    ctx.fillStyle = '#2e5d8f';
+    ctx.fillRect(hx - 30, hy + 8, 60, 40);
+    ctx.fillStyle = '#4682b4';
+    ctx.fillRect(hx - 26, hy + 10, 24, 34);
+  }
+
+  function drawBobber() {
+    if (!bobber.visible) return;
+    const bx = bobber.x * vw;
+    const waveY = Math.sin(time * 3.5) * 3;
+    const by = bobber.y * vh + waveY + bobber.sinkOffset;
+
+    // Cień na wodzie
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(bx - 10, bobber.y * vh + waveY + 6, 20, 6);
+
+    // Spławik blokowy
+    ctx.fillStyle = '#111';
+    ctx.fillRect(bx - 9, by - 12, 18, 22);
+    // Górna czerwona część
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(bx - 7, by - 10, 14, 9);
+    // Dolna biała część
+    ctx.fillStyle = '#f5f5f5';
+    ctx.fillRect(bx - 7, by - 1, 14, 9);
+    // Antenka
+    ctx.fillStyle = '#ffe066';
+    ctx.fillRect(bx - 2, by - 20, 4, 10);
+  }
+
+  function drawParticles() {
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    drawSkyAndClouds();
+    drawTerrainAndTrees();
+    drawLake();
+    drawRipples();
+    drawBobber();
+    drawParticles();
+    drawRodAndLine();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================
+  // 9. STEROWANIE (MYSZ, POINTER, DOTYK, KLAWIATURA)
+  // =========================================================
+  let activeReelPointers = new Set();
+  let lastCastTrigger = 0;
+  let lastHookTrigger = 0;
+
+  function triggerCast(e) {
+    if (e && e.cancelable) e.preventDefault();
+    const now = performance.now();
+    if (now - lastCastTrigger < 180) return;
+    lastCastTrigger = now;
+    castLine();
+  }
+
+  function triggerHook(e) {
+    if (e && e.cancelable) e.preventDefault();
+    const now = performance.now();
+    if (now - lastHookTrigger < 180) return;
+    lastHookTrigger = now;
+    hookFish();
+  }
+
+  btnCast.addEventListener('pointerdown', triggerCast);
+  btnCast.addEventListener('touchstart', triggerCast, { passive: false });
+  btnCast.addEventListener('click', triggerCast);
+
+  btnHook.addEventListener('pointerdown', triggerHook);
+  btnHook.addEventListener('touchstart', triggerHook, { passive: false });
+  btnHook.addEventListener('click', triggerHook);
+
+  btnContinue.addEventListener('pointerdown', (e) => {
+    if (e && e.cancelable) e.preventDefault();
+    resetToIdle();
+  });
+  btnContinue.addEventListener('click', resetToIdle);
+
+  function startReeling(e) {
+    if (e && e.cancelable) e.preventDefault();
+    initAudio();
+    if (e && typeof e.pointerId === 'number') {
+      activeReelPointers.add(e.pointerId);
+      try { btnReel.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (state === STATE.REELING) {
+      isReeling = true;
+      btnReel.classList.add('pressed');
+    }
+  }
+
+  function stopReeling(e) {
+    if (e && e.cancelable) e.preventDefault();
+    if (e && typeof e.pointerId === 'number') {
+      activeReelPointers.delete(e.pointerId);
+      if (activeReelPointers.size > 0) return;
+    }
+    isReeling = false;
+    btnReel.classList.remove('pressed');
+  }
+
+  btnReel.addEventListener('pointerdown', startReeling);
+  btnReel.addEventListener('pointerup', stopReeling);
+  btnReel.addEventListener('pointercancel', stopReeling);
+  window.addEventListener('pointerup', stopReeling);
+  window.addEventListener('pointercancel', stopReeling);
+
+  btnReel.addEventListener('touchstart', startReeling, { passive: false });
+  window.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) stopReeling(e);
+  }, { passive: false });
+  window.addEventListener('touchcancel', (e) => {
+    if (e.touches.length === 0) stopReeling(e);
+  }, { passive: false });
+
+  // Odblokowanie Web Audio na pierwszym dotyku w dowolnym miejscu ekranu
+  window.addEventListener('touchstart', () => initAudio(), { passive: true, once: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (state === STATE.IDLE) castLine();
+      else if (state === STATE.CAUGHT) resetToIdle();
+    } else if (e.key === 'e' || e.key === 'E') {
+      hookFish();
+    } else if (e.key === 'r' || e.key === 'R') {
+      startReeling();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'r' || e.key === 'R') {
+      stopReeling();
+    }
+  });
+
+  // Start gry
+  updateButtons();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .catch((err) => console.error('Błąd rejestracji SW:', err));
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Blokowe Wędkowanie",
+  "short_name": "Wędkowanie",
+  "description": "Prosta gra wędkarska w blokowym, pikselowym stylu.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1b222c",
+  "theme_color": "#2163a8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
