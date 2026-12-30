@@ -2042,196 +2042,196 @@
   
   function drawDetailedFish(targetCtx, fish, ox, oy, px, locked = false) {
     const name = fish.name;
-    const outline = '#12151c';
-    const fin = locked ? '#2b303a' : fish.finColor;
-    const body = locked ? '#373d4a' : fish.bodyColor;
-    const belly = locked ? '#2a2f3a' : fish.bellyColor;
-    const stripe = locked ? '#22262f' : fish.stripeColor;
+    // Mniejsza siatka (1/3 jednostki bazowej) daje dużo bogatszy, szczegółowy piksel-art jak na planszy
+    const u = Math.max(1, px / 2.2);
+    const rx = (x) => Math.round(ox + x * u);
+    const ry = (y) => Math.round(oy + y * u);
+    const rw = (w) => Math.max(1, Math.round(w * u));
+    const rh = (h) => Math.max(1, Math.round(h * u));
 
-    const p = (x, y, w, h, col) => {
+    const rect = (x, y, w, h, col) => {
       targetCtx.fillStyle = col;
-      targetCtx.fillRect(
-        Math.round(ox + x * px),
-        Math.round(oy + y * px),
-        Math.max(1, Math.round(w * px)),
-        Math.max(1, Math.round(h * px))
-      );
-    };
-    const box = (x, y, w, h, col) => {
-      p(x - 0.35, y - 0.35, w + 0.7, h + 0.7, outline);
-      p(x, y, w, h, col);
+      targetCtx.fillRect(rx(x), ry(y), rw(w), rh(h));
     };
 
-    if (name === 'Węgorz') {
-      // Wężowaty korpus z cieniowaniem i ciągłą płetwą
-      p(-3.4, 1.7, 2.2, 2.6, outline);
-      p(-3.0, 2.0, 1.8, 2.0, fin);
-      box(0.5, 0.9, 9.5, 0.9, fin);
-      box(-2.2, 1.8, 14.4, 2.3, body);
-      p(0.2, 3.2, 11.6, 0.9, belly);
-      for (let i = 1; i <= 10; i += 2.2) p(i, 2.1, 1.1, 0.8, stripe);
-      p(12.2, 2.2, 0.8, 0.8, locked ? '#555' : '#fff');
-      p(12.5, 2.4, 0.4, 0.4, '#111');
-      return;
-    }
+    const outline = locked ? '#0e1116' : '#14171f';
+    const body = locked ? '#323845' : fish.bodyColor;
+    const belly = locked ? '#252a33' : fish.bellyColor;
+    const fin = locked ? '#242933' : fish.finColor;
+    const stripe = locked ? '#1e222b' : fish.stripeColor;
 
-    if (name === 'Sum') {
-      // Masywny sum z wąsami i cętkami
-      p(-3.6, 0.8, 2.2, 4.4, outline);
-      p(-3.2, 1.2, 1.6, 3.6, fin);
-      box(1.8, 0.2, 5.6, 1.0, fin);
-      box(0, 1.0, 9.4, 4.1, body);
-      box(8.0, 0.5, 4.2, 4.6, body);
-      p(0.8, 3.8, 10.8, 1.3, belly);
-      for (let i = 1.4; i <= 8.5; i += 1.9) {
-        p(i, 1.5, 1.0, 0.9, stripe);
-        p(i + 0.5, 2.7, 0.9, 0.8, stripe);
-      }
-      p(11.8, 2.6, 3.0, 0.55, outline);
-      p(11.8, 3.8, 2.7, 0.55, outline);
-      p(11.4, 4.6, 2.1, 0.5, outline);
-      p(10.5, 1.4, 1.0, 1.0, locked ? '#555' : '#ffe066');
-      p(10.8, 1.65, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Szczupak') {
-      // Smukły szczupak z kaczym pyskiem i płetwami z tyłu
-      p(-3.5, 0.3, 2.0, 5.4, outline);
-      p(-3.1, 0.7, 1.4, 4.6, fin);
-      box(0.8, 0.1, 2.8, 1.1, fin);
-      box(1.2, 4.4, 2.4, 1.0, fin);
-      box(0, 1.2, 10.2, 3.2, body);
-      box(10.0, 1.8, 3.6, 1.8, body);
-      p(0.8, 3.5, 9.2, 0.9, belly);
-      for (let i = 1.0; i <= 9.0; i += 1.8) {
-        p(i, 1.6, 1.0, 0.7, locked ? '#22262f' : '#d8e39b');
-        p(i + 0.6, 2.6, 0.9, 0.7, stripe);
-      }
-      p(10.2, 1.9, 0.9, 0.9, locked ? '#555' : '#ffe066');
-      p(10.55, 2.15, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Sandacz') {
-      // Podwójna płetwa grzbietowa i pasy
-      p(-3.5, 0.3, 2.0, 5.4, outline);
-      p(-3.1, 0.7, 1.4, 4.6, fin);
-      box(1.2, -0.5, 3.6, 1.5, fin);
-      box(5.4, -0.3, 3.2, 1.3, fin);
-      box(2.8, 5.0, 2.5, 0.9, fin);
-      box(0, 1.0, 10.2, 4.0, body);
-      box(10.0, 1.8, 2.8, 2.2, body);
-      p(0.8, 3.8, 9.2, 1.2, belly);
-      for (let i = 1.0; i <= 8.6; i += 1.6) p(i, 1.0, 0.75, 2.8, stripe);
-      p(10.2, 2.0, 1.0, 1.0, locked ? '#555' : '#e6f7ff');
-      p(10.55, 2.25, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Okoń') {
-      // Kolczasty okoń w stylu retro-piksel
-      p(-3.5, 0.1, 2.0, 5.8, outline);
-      p(-3.1, 0.5, 1.4, 5.0, '#f39c12');
-      box(1.6, -1.0, 4.8, 2.0, '#58b847');
-      box(6.8, -0.4, 2.6, 1.4, '#58b847');
-      box(3.2, 5.0, 2.6, 1.1, '#f39c12');
-      box(7.0, 4.8, 1.9, 1.0, '#f39c12');
-      box(0, 1.0, 10.2, 4.0, body);
-      box(10.0, 1.8, 2.2, 2.4, body);
-      p(0.8, 3.7, 9.4, 1.3, belly);
-      for (let i = 1.0; i <= 8.8; i += 1.65) p(i, 1.0, 0.85, 3.0, stripe);
-      p(9.8, 1.9, 1.0, 1.0, locked ? '#555' : '#ffe066');
-      p(10.15, 2.15, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Leszcz' || name === 'Karaś' || name === 'Karp') {
-      // Wysoki grzbiet + łuski
-      p(-3.5, 0.0, 2.0, 6.0, outline);
-      p(-3.1, 0.4, 1.4, 5.2, fin);
-      box(1.8, name === 'Leszcz' ? -1.4 : -0.9, 4.8, name === 'Leszcz' ? 2.3 : 1.8, fin);
-      box(3.8, 5.4, 2.8, 1.0, fin);
-      box(0, 0.5, 9.4, 5.0, body);
-      box(9.2, 1.2, 2.2, 3.6, body);
-      box(11.2, 2.0, 1.1, 2.0, body);
-      p(0.8, 3.8, 8.8, 1.7, belly);
-      for (let y = 1.3; y <= 3.3; y += 1.0) {
-        for (let x = 1.6; x <= 8.2; x += 1.5) {
-          p(x, y, 0.85, 0.65, stripe);
+    // Prosty pomocnik do rysowania obrysowanej elipsy z pikseli
+    const drawPixelEllipse = (cx, cy, erx, ery, colorFn) => {
+      const x0 = Math.floor(cx - erx - 1);
+      const x1 = Math.ceil(cx + erx + 1);
+      const y0 = Math.floor(cy - ery - 1);
+      const y1 = Math.ceil(cy + ery + 1);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = (x - cx) / erx;
+          const dy = (y - cy) / ery;
+          const d = dx * dx + dy * dy;
+          if (d <= 1.0) {
+            rect(x, y, 1.05, 1.05, colorFn(x, y, dx, dy, d));
+          } else if (d <= 1.24) {
+            rect(x, y, 1.05, 1.05, outline);
+          }
         }
       }
-      if (name === 'Karp') p(11.8, 3.2, 1.2, 0.55, fin);
-      p(9.6, 1.8, 1.0, 1.0, locked ? '#555' : '#fff');
-      p(10.0, 2.05, 0.45, 0.45, '#111');
-      return;
-    }
+    };
 
-    if (name === 'Pstrąg') {
-      // Tęczowy pas i kropki
-      p(-3.4, 0.3, 1.9, 5.4, outline);
-      p(-3.0, 0.7, 1.3, 4.6, fin);
-      box(2.6, -0.5, 3.4, 1.5, fin);
-      box(3.8, 4.9, 2.4, 0.9, fin);
-      box(0, 1.0, 10.2, 3.9, body);
-      box(10.0, 1.6, 2.2, 2.5, body);
-      p(0.8, 3.5, 9.2, 1.3, belly);
-      p(0.8, 2.2, 9.4, 0.85, locked ? '#22262f' : '#e05b84');
-      for (let i = 1.4; i <= 8.6; i += 1.5) p(i, 1.2, 0.65, 0.65, '#1c2126');
-      p(9.8, 1.8, 1.0, 1.0, locked ? '#555' : '#fff');
-      p(10.2, 2.05, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Ukleja') {
-      // Smukła srebrzysta ukleja
-      p(-3.4, 1.1, 1.9, 3.8, outline);
-      p(-3.0, 1.5, 1.3, 3.0, fin);
-      box(3.8, 0.6, 2.8, 1.1, fin);
-      box(0, 1.6, 10.4, 2.7, body);
-      box(10.2, 2.0, 2.2, 1.8, body);
-      p(0.6, 3.1, 9.8, 1.2, belly);
-      p(10.3, 2.1, 0.9, 0.9, locked ? '#555' : '#fff');
-      p(10.65, 2.3, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Płoć' || name === 'Wzdręga') {
-      // Czerwone płetwy i oko
-      p(-3.4, 0.2, 1.9, 5.6, outline);
-      p(-3.0, 0.6, 1.3, 4.8, fin);
-      box(2.8, -0.6, 3.4, 1.5, fin);
-      box(4.2, 5.0, 2.4, 1.0, fin);
-      box(7.2, 4.7, 1.8, 0.9, fin);
-      box(0, 0.9, 9.8, 4.2, body);
-      box(9.6, 1.6, 2.3, 2.8, body);
-      p(0.8, 3.6, 8.8, 1.5, belly);
-      for (let y = 1.5; y <= 3.1; y += 1.0) {
-        for (let x = 1.5; x <= 8.0; x += 1.6) p(x, y, 0.8, 0.6, stripe);
+    // Ogon w kształcie litery V lub zaokrąglony
+    const drawTail = (tx, ty, h, w, col, rounded = false) => {
+      for (let i = 0; i < w; i++) {
+        const t = i / w;
+        const spread = rounded ? h * (0.45 + Math.sin(t * Math.PI * 0.7) * 0.55) : h * (0.35 + t * 0.65);
+        const top = Math.round(ty - spread / 2);
+        const bot = Math.round(ty + spread / 2);
+        for (let y = top; y <= bot; y++) {
+          const notch = (!rounded && i > w * 0.45 && Math.abs(y - ty) < (i - w * 0.45) * 0.9);
+          if (notch) continue;
+          const isEdge = (y === top || y === bot || i === w - 1);
+          const isRay = (Math.abs(y - ty) % 2 === 0);
+          rect(tx - i, y, 1.05, 1.05, isEdge ? outline : (isRay ? col : stripe));
+        }
       }
-      p(9.9, 1.9, 1.0, 1.0, locked ? '#555' : (name === 'Wzdręga' ? '#ff9f1a' : '#ff4d4d'));
-      p(10.25, 2.15, 0.45, 0.45, '#111');
+    };
+
+    const drawEye = (ex, ey, irisCol = '#ffffff', r = 1.1) => {
+      rect(ex - r, ey - r, r * 2 + 1, r * 2 + 1, outline);
+      rect(ex - r + 0.4, ey - r + 0.4, r * 2 + 0.2, r * 2 + 0.2, locked ? '#4b5262' : irisCol);
+      rect(ex - 0.1, ey - 0.1, 1.0, 1.0, '#111111');
+      if (!locked) rect(ex - 0.45, ey - 0.45, 0.55, 0.55, '#ffffff');
+    };
+
+    const drawGill = (gx, gy, h) => {
+      for (let i = 0; i < h; i++) {
+        const curve = Math.round(Math.sin((i / h) * Math.PI) * 1.4);
+        rect(gx - curve, gy + i, 1.0, 1.0, outline);
+      }
+    };
+
+    // Specjalny wężowaty Węgorz
+    if (name === 'Węgorz') {
+      for (let i = 0; i < 34; i++) {
+        const t = i / 33;
+        const x = -5 + i * 0.92;
+        const y = 7.5 + Math.sin(t * Math.PI * 2.1) * 3.1;
+        const rad = 1.5 + t * 1.4;
+        rect(x - 0.8, y - rad - 0.8, 2.2, rad * 2 + 1.6, outline);
+        rect(x - 0.4, y - rad, 1.6, rad * 2, y < 7.5 ? body : stripe);
+        rect(x - 0.4, y + 0.3, 1.6, Math.max(0.7, rad - 0.4), belly);
+      }
+      drawEye(25.2, 7.2, '#e6e8d5', 0.8);
       return;
     }
 
-    // Lin, Miętus, Amur
-    p(-3.4, 0.2, 1.9, 5.6, outline);
-    p(-3.0, 0.6, 1.3, 4.8, fin);
-    box(name === 'Miętus' ? 1.0 : 2.4, -0.7, name === 'Miętus' ? 7.6 : 4.2, 1.6, fin);
-    box(name === 'Miętus' ? 2.0 : 3.8, 5.1, name === 'Miętus' ? 6.2 : 2.7, 1.0, fin);
-    box(0, 0.8, 10.2, 4.4, body);
-    box(10.0, 1.6, 2.2, 2.8, body);
-    p(0.8, 3.6, 9.2, 1.6, belly);
-    if (name === 'Miętus') {
-      p(11.7, 3.6, 1.2, 0.65, fin);
-      for (let i = 1.2; i <= 8.8; i += 1.7) p(i, 1.4, 0.9, 1.5, stripe);
-    } else if (name === 'Amur') {
-      for (let y = 1.3; y <= 3.2; y += 1.0) {
-        for (let x = 1.4; x <= 8.6; x += 1.5) p(x, y, 0.85, 0.65, stripe);
-      }
+    // Specjalny Sum z wąsami
+    if (name === 'Sum') {
+      drawTail(1, 7.5, 8.5, 6, fin, true);
+      // Płetwa grzbietowa i odbytowa
+      rect(8, 2.0, 9, 2.6, outline); rect(9, 2.5, 7, 1.8, fin);
+      rect(3, 10.6, 12, 2.4, outline); rect(4, 10.8, 10, 1.7, fin);
+      drawPixelEllipse(12, 7.8, 11.5, 4.4, (x, y, dx, dy) => {
+        if (dy > 0.38) return belly;
+        if (!locked && ((Math.floor(x * 0.7) + Math.floor(y * 0.8)) % 4 === 0)) return stripe;
+        return body;
+      });
+      drawPixelEllipse(21.5, 7.5, 6.2, 4.9, (x, y, dx, dy) => dy > 0.45 ? belly : body);
+      // Wąsy
+      rect(26.5, 7.8, 5.5, 0.9, outline);
+      rect(26.0, 9.2, 5.0, 0.8, outline);
+      rect(24.5, 10.6, 4.0, 0.8, outline);
+      drawGill(19.5, 5.5, 5);
+      drawEye(23.5, 5.8, '#ffe066', 0.9);
+      return;
     }
-    p(9.7, 1.8, 1.0, 1.0, locked ? '#555' : (name === 'Lin' ? '#ff9f1a' : '#fff'));
-    p(10.1, 2.05, 0.45, 0.45, '#111');
+
+    // Okoń w stylu retro-piksel (dokładnie jak z obrazka wzorcowego!)
+    if (name === 'Okoń') {
+      // Kolczaste dwie płetwy grzbietowe
+      for (let i = 0; i < 8; i++) {
+        const h = Math.round(2.5 + Math.sin((i / 7) * Math.PI) * 3.0);
+        rect(9 + i, 3.2 - h, 1.1, h + 1, outline);
+        rect(9.2 + i, 3.5 - h, 0.7, h, (i % 2 === 0) ? '#58b847' : '#8ce063');
+      }
+      for (let i = 0; i < 5; i++) {
+        const h = Math.round(2.0 + Math.sin((i / 4) * Math.PI) * 1.8);
+        rect(17.5 + i, 3.6 - h, 1.1, h + 1, outline);
+        rect(17.7 + i, 3.9 - h, 0.7, h, '#58b847');
+      }
+      // Pomarańczowe płetwy dolne i ogon
+      drawTail(2.5, 7.2, 8.5, 5.5, '#f39c12', false);
+      rect(10.5, 10.8, 4.5, 2.8, outline); rect(11, 11.0, 3.5, 2.1, '#f39c12');
+      rect(17.5, 10.6, 3.5, 2.5, outline); rect(18, 10.8, 2.5, 1.9, '#f39c12');
+      drawPixelEllipse(13.5, 7.2, 11.2, 4.3, (x, y, dx, dy) => {
+        if (dy > 0.42) return belly;
+        if (Math.floor(x) % 3 === 0 && dy < 0.35) return stripe;
+        return body;
+      });
+      drawGill(19.5, 5.0, 4.5);
+      drawEye(21.8, 6.2, '#ffe066', 0.95);
+      return;
+    }
+
+    // Parametry dla pozostałych 12 gatunków
+    const isLong = (name === 'Szczupak' || name === 'Sandacz' || name === 'Ukleja' || name === 'Miętus');
+    const isTall = (name === 'Leszcz' || name === 'Karaś' || name === 'Karp');
+    const erx = isLong ? 12.2 : (isTall ? 10.5 : 11.2);
+    const ery = isLong ? 3.5 : (isTall ? 5.6 : 4.6);
+    const cx = 13.0;
+    const cy = 7.4;
+
+    // Płetwa grzbietowa
+    const dX = name === 'Szczupak' ? 4.5 : (name === 'Miętus' ? 5.0 : 8.5);
+    const dW = name === 'Miętus' ? 14.0 : (name === 'Leszcz' ? 7.5 : 6.5);
+    const dH = name === 'Leszcz' ? 4.2 : 2.8;
+    rect(dX - 0.5, cy - ery - dH + 0.2, dW + 1, dH + 1.2, outline);
+    rect(dX, cy - ery - dH + 0.7, dW, dH + 0.5, fin);
+    for (let x = dX + 1; x < dX + dW; x += 1.6) rect(x, cy - ery - dH + 0.7, 0.5, dH, outline);
+
+    // Płetwy dolne
+    rect(cx - 4.5, cy + ery - 0.8, 4.5, 2.5, outline);
+    rect(cx - 4.0, cy + ery - 0.4, 3.5, 1.7, fin);
+    rect(cx + 1.5, cy + ery - 0.6, 3.6, 2.2, outline);
+    rect(cx + 2.0, cy + ery - 0.2, 2.6, 1.4, fin);
+
+    // Ogon
+    drawTail(cx - erx + 1.2, cy, ery * 1.9, 5.5, fin, name === 'Miętus' || name === 'Lin');
+
+    // Korpus z łuskami / pasami / kropkami
+    drawPixelEllipse(cx, cy, erx, ery, (x, y, dx, dy) => {
+      if (dy > 0.36) return belly;
+      if (!locked && name === 'Pstrąg' && Math.abs(dy + 0.02) < 0.22) return '#e05b84';
+      if (!locked && name === 'Pstrąg' && dy < 0.1 && (Math.floor(x * 1.3 + y) % 5 === 0)) return '#1a1e24';
+      if (!locked && name === 'Sandacz' && Math.floor(x) % 3 === 0 && dy < 0.3) return stripe;
+      if (!locked && name === 'Szczupak' && ((Math.floor(x * 0.8) + Math.floor(y * 1.2)) % 4 === 0)) return '#d8e39b';
+      if (!locked && name === 'Miętus' && ((Math.floor(x * 0.7) ^ Math.floor(y)) % 3 === 0)) return stripe;
+      // Łuski dla karpiowatych
+      if (!locked && (isTall || name === 'Płoć' || name === 'Wzdręga' || name === 'Amur')) {
+        if ((Math.floor(x) + Math.floor(y)) % 2 === 0 && dy > -0.4 && dy < 0.3) return stripe;
+      }
+      if (dy < -0.5) return stripe;
+      return body;
+    });
+
+    // Wąsik dla Karpia i Miętusa
+    if (name === 'Karp') {
+      rect(cx + erx - 0.5, cy + 1.2, 2.2, 0.8, outline);
+    } else if (name === 'Miętus') {
+      rect(cx + erx - 1.2, cy + 2.0, 1.0, 2.0, outline);
+    }
+
+    // Skrzela i płetwa piersiowa
+    drawGill(cx + erx - 4.8, cy - 1.6, 3.8);
+    rect(cx + erx - 6.8, cy + 0.9, 3.5, 1.8, outline);
+    rect(cx + erx - 6.4, cy + 1.2, 2.7, 1.2, fin);
+
+    // Oko dopasowane do gatunku
+    const iris = (name === 'Płoć' || name === 'Wzdręga') ? '#ff4d4d'
+      : (name === 'Lin' || name === 'Szczupak') ? '#ffe066'
+      : (name === 'Sandacz' ? '#e6f7ff' : '#ffffff');
+    drawEye(cx + erx - 2.6, cy - 0.8, iris, 0.95);
   }
 
   function drawFishPreview(fish) {
