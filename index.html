@@ -2039,6 +2039,209 @@
   // =========================================================
   // 6. RYSOWANIE KARTY RYBY (PIKSELOWY PODGLĄD)
   // =========================================================
+  
+  function drawDetailedFish(targetCtx, fish, ox, oy, px, locked = false) {
+    const fin = locked ? '#2b303a' : fish.finColor;
+    const body = locked ? '#373d4a' : fish.bodyColor;
+    const belly = locked ? '#2a2f3a' : fish.bellyColor;
+    const stripe = locked ? '#22262f' : fish.stripeColor;
+    const name = fish.name;
+
+    const r = (x, y, w, h, col) => {
+      targetCtx.fillStyle = col;
+      targetCtx.fillRect(Math.round(ox + x * px), Math.round(oy + y * px), Math.round(w * px), Math.round(h * px));
+    };
+
+    if (name === 'Węgorz') {
+      // Długie, wężowate ciało
+      r(-2, 2, 14, 2, body);
+      r(0, 3, 12, 1, belly);
+      r(-3, 2, 2, 2, fin);
+      r(1, 1, 9, 1, fin);
+      r(11, 2, 2, 2, body);
+      r(12, 2.2, 0.7, 0.7, locked ? '#555' : '#fff');
+      r(12.3, 2.3, 0.4, 0.4, '#111');
+      return;
+    }
+
+    if (name === 'Sum') {
+      // Masywna głowa, długie wąsy, ciemny szeroki korpus
+      r(-2, 1.5, 2, 3, fin);
+      r(-3, 1, 1, 4, fin);
+      r(0, 1, 9, 4, body);
+      r(8, 0.5, 4, 4.5, body);
+      r(1, 3.8, 10, 1.2, belly);
+      r(2, 0.3, 5, 0.8, fin);
+      // Ciemne plamki
+      r(2, 1.5, 1, 1, stripe); r(5, 2.2, 1.2, 1, stripe); r(7.5, 1.4, 1, 1, stripe);
+      // Wąsy suma
+      r(11.8, 2.8, 2.5, 0.45, fin);
+      r(11.8, 3.8, 2.2, 0.45, fin);
+      r(11.5, 4.5, 1.8, 0.4, fin);
+      // Oko
+      r(10.5, 1.4, 0.9, 0.9, locked ? '#555' : '#ffe066');
+      r(10.8, 1.6, 0.45, 0.45, '#111');
+      return;
+    }
+
+    if (name === 'Szczupak') {
+      // Długi, smukły drapieżnik z płetwami z tyłu i kaczym pyskiem
+      r(-2, 1.2, 2, 3.6, fin);
+      r(-3, 0.5, 1, 2, fin); r(-3, 3.5, 1, 2, fin);
+      r(0, 1.2, 10, 3.2, body);
+      r(10, 1.8, 3, 1.8, body); // długi pysk
+      r(1, 3.5, 9, 1, belly);
+      // Płetwa grzbietowa i odbytowa cofnięte do ogona
+      r(1, 0.2, 2.5, 1, fin);
+      r(1.5, 4.4, 2, 0.9, fin);
+      // Jasne cętki szczupaka
+      for (let i = 1; i <= 8; i += 2) {
+        r(i, 1.6, 1, 0.7, stripe);
+        r(i + 0.6, 2.5, 1, 0.7, stripe);
+      }
+      r(10, 1.9, 0.9, 0.9, locked ? '#555' : '#fff');
+      r(10.4, 2.1, 0.45, 0.45, '#111');
+      return;
+    }
+
+    if (name === 'Sandacz') {
+      // Podwójna płetwa grzbietowa i wyraźne poprzeczne pasy
+      r(-2, 1, 2, 4, fin);
+      r(-3, 0.4, 1, 1.6, fin); r(-3, 4, 1, 1.6, fin);
+      r(0, 1, 10, 4, body);
+      r(10, 1.8, 2.5, 2.2, body);
+      r(1, 3.7, 9, 1.3, belly);
+      // Dwie płetwy grzbietowe
+      r(1.5, -0.3, 3, 1.3, fin);
+      r(5.2, -0.2, 2.8, 1.2, fin);
+      r(3, 5, 2, 0.8, fin);
+      // Pasy
+      for (let i = 1; i <= 8; i += 1.6) {
+        r(i, 1, 0.7, 2.6, stripe);
+      }
+      // Szklane oko
+      r(10, 2, 1, 1, locked ? '#555' : '#e6f7ff');
+      r(10.4, 2.2, 0.45, 0.45, '#111');
+      return;
+    }
+
+    if (name === 'Leszcz' || name === 'Karaś' || name === 'Karp') {
+      // Wysoki, szeroki grzbiet
+      r(-2, 1, 2, 4, fin);
+      r(-3, 0, 1, 2, fin); r(-3, 4, 1, 2, fin);
+      r(0, 0.5, 9, 5, body);
+      r(9, 1.2, 2, 3.6, body);
+      r(11, 2, 1, 2, body);
+      r(1, 3.8, 8.5, 1.7, belly);
+      // Wysoka płetwa grzbietowa
+      r(2, -0.7, 4.5, 1.2, fin);
+      r(4, 5.5, 2.5, 0.9, fin);
+      if (name === 'Karp') {
+        // Łuski i mały wąsik
+        for (let i = 2; i <= 8; i += 2) {
+          r(i, 1.2, 0.7, 2.4, stripe);
+        }
+        r(11.6, 3.2, 1, 0.5, fin);
+      } else if (name === 'Leszcz') {
+        r(2.5, -1.1, 2, 0.7, fin);
+        r(2, 1.4, 6, 0.5, stripe);
+      }
+      r(9.5, 1.8, 1, 1, locked ? '#555' : '#fff');
+      r(9.9, 2.0, 0.5, 0.5, '#111');
+      return;
+    }
+
+    if (name === 'Okoń') {
+      // Charakterystyczna kolczasta płetwa grzbietowa i pionowe pasy
+      r(-2, 1, 2, 4, fin);
+      r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
+      r(0, 1, 10, 4, body);
+      r(10, 1.8, 2, 2.4, body);
+      r(1, 3.5, 9, 1.5, belly);
+      // Czerwone płetwy brzuszne i kolczasty grzbiet
+      r(2, -0.6, 4.5, 1.6, stripe);
+      r(5.5, -0.4, 1, 1.2, '#111');
+      r(3.5, 5, 2.2, 1, fin);
+      r(7, 4.8, 1.6, 0.9, fin);
+      // Wyraźne pionowe pasy okonia
+      for (let i = 1; i <= 8; i += 1.7) {
+        r(i, 1, 0.85, 3, stripe);
+      }
+      r(9.6, 1.9, 1, 1, locked ? '#555' : '#ffe066');
+      r(10, 2.1, 0.5, 0.5, '#111');
+      return;
+    }
+
+    if (name === 'Pstrąg') {
+      // Smukły, różowy pas wzdłuż boku i kropki
+      r(-2, 1.2, 2, 3.6, fin);
+      r(-3, 0.4, 1, 1.6, fin); r(-3, 4, 1, 1.6, fin);
+      r(0, 1, 10, 3.8, body);
+      r(10, 1.6, 2, 2.4, body);
+      r(1, 3.4, 9, 1.4, belly);
+      r(1, 2.2, 9, 0.8, stripe); // różowy pas tęczowy
+      r(3, -0.2, 3, 1.2, fin);
+      r(4, 4.8, 2, 0.8, fin);
+      // Kropki
+      for (let i = 1.5; i <= 8; i += 1.6) {
+        r(i, 1.2, 0.6, 0.6, '#1f2922');
+      }
+      r(9.8, 1.8, 0.9, 0.9, locked ? '#555' : '#fff');
+      r(10.2, 2, 0.45, 0.45, '#111');
+      return;
+    }
+
+    if (name === 'Ukleja') {
+      // Bardzo smukła, srebrzysta
+      r(-2, 1.8, 2, 2.4, fin);
+      r(-3, 1.2, 1, 1.2, fin); r(-3, 3.6, 1, 1.2, fin);
+      r(0, 1.6, 10, 2.6, body);
+      r(10, 2, 2, 1.8, body);
+      r(0.5, 3, 9.5, 1.2, belly);
+      r(4, 0.8, 2.5, 0.8, fin);
+      r(10.2, 2.1, 0.8, 0.8, locked ? '#555' : '#fff');
+      r(10.5, 2.25, 0.4, 0.4, '#111');
+      return;
+    }
+
+    if (name === 'Płoć' || name === 'Wzdręga') {
+      // Klasyczna sylwetka z czerwonymi płetwami i czerwonym okiem
+      r(-2, 1, 2, 4, fin);
+      r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
+      r(0, 0.9, 9.5, 4.2, body);
+      r(9.5, 1.6, 2.2, 2.8, body);
+      r(1, 3.5, 8.5, 1.6, belly);
+      r(3, -0.3, 3, 1.2, fin);
+      r(4.5, 5.1, 2, 0.9, fin);
+      r(7.5, 4.8, 1.5, 0.8, fin);
+      r(9.8, 1.9, 1, 1, locked ? '#555' : (name === 'Wzdręga' ? '#ff9f1a' : '#ff4d4d'));
+      r(10.2, 2.1, 0.45, 0.45, '#111');
+      return;
+    }
+
+    // Lin, Miętus, Amur - indywidualne akcenty
+    r(-2, 1, 2, 4, fin);
+    r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
+    r(0, 0.8, 10, 4.4, body);
+    r(10, 1.6, 2, 2.8, body);
+    r(1, 3.6, 9, 1.6, belly);
+    if (name === 'Miętus') {
+      r(1, -0.2, 7.5, 1, fin);
+      r(2, 5.2, 6, 0.8, fin);
+      r(11.6, 3.6, 1.1, 0.6, fin); // bródka miętusa
+    } else if (name === 'Amur') {
+      r(3, -0.4, 3.5, 1.2, fin);
+      r(4, 5.2, 2.2, 0.8, fin);
+      for (let i = 1.5; i <= 8.5; i += 2) r(i, 1.4, 0.8, 2, stripe);
+    } else {
+      // Lin
+      r(2.5, -0.5, 4, 1.3, fin);
+      r(4, 5.2, 2.5, 0.9, fin);
+    }
+    r(9.6, 1.8, 1, 1, locked ? '#555' : (name === 'Lin' ? '#ff9f1a' : '#fff'));
+    r(10, 2, 0.5, 0.5, '#111');
+  }
+
   function drawFishPreview(fish) {
     const pctx = fishPreview.getContext('2d');
     const w = fishPreview.width;
@@ -2055,40 +2258,7 @@
       }
     }
 
-    const px = 8; // rozmiar piksela ryby
-    const ox = 42;
-    const oy = 30;
-
-    // Płetwa ogonowa
-    pctx.fillStyle = fish.finColor;
-    pctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
-    pctx.fillRect(ox - px * 3, oy, px, px * 2);
-    pctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
-
-    // Płetwa grzbietowa i brzuszna
-    pctx.fillRect(ox + px * 3, oy - px, px * 4, px);
-    pctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
-
-    // Korpus
-    pctx.fillStyle = fish.bodyColor;
-    pctx.fillRect(ox, oy, px * 10, px * 5);
-    pctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
-
-    // Brzuch
-    pctx.fillStyle = fish.bellyColor;
-    pctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
-
-    // Paski / wzór
-    pctx.fillStyle = fish.stripeColor;
-    for (let i = 2; i <= 7; i += 2) {
-      pctx.fillRect(ox + px * i, oy, px, px * 3);
-    }
-
-    // Oko
-    pctx.fillStyle = '#fff';
-    pctx.fillRect(ox + px * 9, oy + px, px, px);
-    pctx.fillStyle = '#111';
-    pctx.fillRect(ox + px * 9 + 4, oy + px + 2, 4, 4);
+    drawDetailedFish(pctx, fish, 42, 30, 8, false);
   }
 
   // =========================================================
@@ -2642,36 +2812,7 @@
       ctx.fillRect(ox + px * 9.5, oy + px * 0.7, px * 1.6, px * 3.8);
     }
 
-    // Płetwa ogonowa
-    ctx.fillStyle = currentFish.finColor;
-    ctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
-    ctx.fillRect(ox - px * 3, oy, px, px * 2);
-    ctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
-
-    // Płetwa grzbietowa i brzuszna
-    ctx.fillRect(ox + px * 3, oy - px, px * 4, px);
-    ctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
-
-    // Korpus
-    ctx.fillStyle = currentFish.bodyColor;
-    ctx.fillRect(ox, oy, px * 10, px * 5);
-    ctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
-
-    // Brzuch
-    ctx.fillStyle = currentFish.bellyColor;
-    ctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
-
-    // Paski
-    ctx.fillStyle = currentFish.stripeColor;
-    for (let i = 2; i <= 7; i += 2) {
-      ctx.fillRect(ox + px * i, oy, px, px * 3);
-    }
-
-    // Oko
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(ox + px * 9, oy + px, px, px);
-    ctx.fillStyle = '#111';
-    ctx.fillRect(ox + px * 9 + Math.floor(px * 0.4), oy + px + Math.floor(px * 0.2), Math.ceil(px * 0.45), Math.ceil(px * 0.45));
+    drawDetailedFish(ctx, currentFish, ox, oy, px, false);
 
     ctx.restore();
   }
@@ -2812,40 +2953,7 @@
     pctx.fillStyle = locked ? '#14181f' : '#1f364d';
     pctx.fillRect(0, 0, w, h);
 
-    const px = 6;
-    const ox = 22;
-    const oy = 18;
-
-    const finColor = locked ? '#2b303a' : fish.finColor;
-    const bodyColor = locked ? '#373d4a' : fish.bodyColor;
-    const bellyColor = locked ? '#2a2f3a' : fish.bellyColor;
-    const stripeColor = locked ? '#22262f' : fish.stripeColor;
-
-    pctx.fillStyle = finColor;
-    pctx.fillRect(ox - px * 2, oy + px * 1, px * 2, px * 4);
-    pctx.fillRect(ox - px * 3, oy, px, px * 2);
-    pctx.fillRect(ox - px * 3, oy + px * 4, px, px * 2);
-
-    pctx.fillStyle = finColor;
-    pctx.fillRect(ox + px * 3, oy - px, px * 4, px);
-    pctx.fillRect(ox + px * 4, oy + px * 5, px * 2, px);
-
-    pctx.fillStyle = bodyColor;
-    pctx.fillRect(ox, oy, px * 10, px * 5);
-    pctx.fillRect(ox + px * 10, oy + px, px * 2, px * 3);
-
-    pctx.fillStyle = bellyColor;
-    pctx.fillRect(ox + px, oy + px * 3, px * 9, px * 2);
-
-    pctx.fillStyle = stripeColor;
-    for (let i = 2; i <= 7; i += 2) {
-      pctx.fillRect(ox + px * i, oy, px, px * 3);
-    }
-
-    pctx.fillStyle = locked ? '#555' : '#fff';
-    pctx.fillRect(ox + px * 9, oy + px, px, px);
-    pctx.fillStyle = '#111';
-    pctx.fillRect(ox + px * 9 + 3, oy + px + 2, 3, 3);
+    drawDetailedFish(pctx, fish, 24, 20, 6, locked);
   }
 
   function getDifficultyLabel(strength) {
