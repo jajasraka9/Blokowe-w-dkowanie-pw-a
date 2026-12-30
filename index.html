@@ -1194,6 +1194,11 @@ window.addEventListener('error', function(e) {
           <div class="zone-desc">Gruba tafla lodu, przerębel i krótka wędka podlodowa.</div>
           <div class="zone-tag" id="zone-tag-ice">PRZEJDŹ NA LÓD</div>
         </button>
+        <button class="zone-card" data-zone="sea">
+          <div class="zone-title">🏖️ Morze (Plaża)</div>
+          <div class="zone-desc">Złoty piasek, morskie fale, droższe wędki w sklepie i 10 morskich gatunków (až po rekiny!).</div>
+          <div class="zone-tag" id="zone-tag-sea">PRZEJDŹ NAD MORZE</div>
+        </button>
       </div>
     </div>
   </div>
@@ -1201,12 +1206,16 @@ window.addEventListener('error', function(e) {
   <!-- Indeks ryb -->
   <div id="index-modal">
     <div class="index-card">
-      <div class="index-header">
+      <div class="index-header" style="flex-wrap:wrap; gap:8px;">
         <div>
           <h2>INDEKS RYB</h2>
           <div id="index-progress" class="index-progress">Odkryto: 0 / 15</div>
         </div>
-        <button id="btn-close-index">ZAMKNIJ</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="tab-index-fresh" style="background:#2ecc71;color:#fff;border:3px solid #111;padding:5px 9px;font-family:var(--font-pixel);font-weight:bold;font-size:12px;cursor:pointer;">🏞️ Słodkowodne</button>
+          <button id="tab-index-sea" style="background:#3a3f4a;color:#cfd6e0;border:3px solid #111;padding:5px 9px;font-family:var(--font-pixel);font-weight:bold;font-size:12px;cursor:pointer;">🌊 Morskie</button>
+          <button id="btn-close-index">ZAMKNIJ</button>
+        </div>
       </div>
       <div id="index-grid" class="index-grid"></div>
     </div>
@@ -1265,10 +1274,10 @@ window.addEventListener('error', function(e) {
       strength: 0.85,
       basePoints: 130,
       startDist: 12,
-      bodyColor: '#c9973b',
-      bellyColor: '#f0d892',
-      finColor: '#a66d2b',
-      stripeColor: '#8c5e22',
+      bodyColor: '#e5b238',
+      bellyColor: '#f7ecc8',
+      finColor: '#7a5230',
+      stripeColor: '#a6741e',
       chance: 0.09
     },
     {
@@ -1330,10 +1339,10 @@ window.addEventListener('error', function(e) {
       strength: 1.25,
       basePoints: 260,
       startDist: 16,
-      bodyColor: '#b88b4a',
-      bellyColor: '#e8d4a2',
-      finColor: '#8c5e35',
-      stripeColor: '#7a5628',
+      bodyColor: '#5c6b3c',
+      bellyColor: '#d9d0b4',
+      finColor: '#6b4c32',
+      stripeColor: '#2f3a1e',
       chance: 0.06
     },
     {
@@ -1413,6 +1422,140 @@ window.addEventListener('error', function(e) {
       finColor: '#232629',
       stripeColor: '#1c1f21',
       chance: 0.02
+    }
+  ];
+
+
+  const SEA_FISH_SPECIES = [
+    {
+      name: 'Sardynka',
+      minLen: 12, maxLen: 25,
+      minWeight: 0.04, maxWeight: 0.18,
+      strength: 0.55,
+      basePoints: 90,
+      startDist: 10,
+      bodyColor: '#6fa3c7',
+      bellyColor: '#e8f4fa',
+      finColor: '#4c7999',
+      stripeColor: '#365a75',
+      chance: 0.17
+    },
+    {
+      name: 'Makrela',
+      minLen: 25, maxLen: 48,
+      minWeight: 0.25, maxWeight: 1.4,
+      strength: 0.85,
+      basePoints: 160,
+      startDist: 14,
+      bodyColor: '#3b7d8c',
+      bellyColor: '#dfeefa',
+      finColor: '#2d5c69',
+      stripeColor: '#193b47',
+      chance: 0.16
+    },
+    {
+      name: 'Flądra',
+      minLen: 22, maxLen: 46,
+      minWeight: 0.35, maxWeight: 1.8,
+      strength: 0.90,
+      basePoints: 190,
+      startDist: 13,
+      bodyColor: '#7a6345',
+      bellyColor: '#e6dcc8',
+      finColor: '#59452d',
+      stripeColor: '#d97a3a',
+      chance: 0.14
+    },
+    {
+      name: 'Dorsz',
+      minLen: 38, maxLen: 95,
+      minWeight: 1.2, maxWeight: 11.5,
+      strength: 1.25,
+      basePoints: 310,
+      startDist: 18,
+      bodyColor: '#6e734f',
+      bellyColor: '#e8e5d8',
+      finColor: '#4f5437',
+      stripeColor: '#40452b',
+      chance: 0.12
+    },
+    {
+      name: 'Labraks',
+      minLen: 35, maxLen: 82,
+      minWeight: 0.9, maxWeight: 7.5,
+      strength: 1.35,
+      basePoints: 360,
+      startDist: 19,
+      bodyColor: '#7b8c94',
+      bellyColor: '#edf2f5',
+      finColor: '#56646b',
+      stripeColor: '#424e54',
+      chance: 0.11
+    },
+    {
+      name: 'Barrakuda',
+      minLen: 65, maxLen: 150,
+      minWeight: 2.5, maxWeight: 19.0,
+      strength: 1.65,
+      basePoints: 520,
+      startDist: 23,
+      bodyColor: '#5c788a',
+      bellyColor: '#e1edf2',
+      finColor: '#3f5463',
+      stripeColor: '#2c3d4a',
+      chance: 0.09
+    },
+    {
+      name: 'Tuńczyk',
+      minLen: 80, maxLen: 210,
+      minWeight: 14.0, maxWeight: 95.0,
+      strength: 2.05,
+      basePoints: 780,
+      startDist: 28,
+      bodyColor: '#26477a',
+      bellyColor: '#d9e7f2',
+      finColor: '#d9b53b',
+      stripeColor: '#172e52',
+      chance: 0.07
+    },
+    {
+      name: 'Miecznik',
+      minLen: 110, maxLen: 260,
+      minWeight: 22.0, maxWeight: 115.0,
+      strength: 2.25,
+      basePoints: 950,
+      startDist: 32,
+      bodyColor: '#325a82',
+      bellyColor: '#dbe9f5',
+      finColor: '#1c3754',
+      stripeColor: '#14263b',
+      chance: 0.06
+    },
+    {
+      name: 'Rekin Błękitny',
+      minLen: 140, maxLen: 310,
+      minWeight: 38.0, maxWeight: 165.0,
+      strength: 2.55,
+      basePoints: 1300,
+      startDist: 36,
+      bodyColor: '#2c5c8a',
+      bellyColor: '#edf5fa',
+      finColor: '#1f4263',
+      stripeColor: '#152d45',
+      chance: 0.05
+    },
+    {
+      name: 'Żarłacz Biały',
+      minLen: 220, maxLen: 460,
+      minWeight: 120.0, maxWeight: 680.0,
+      strength: 2.95,
+      basePoints: 2100,
+      startDist: 42,
+      bodyColor: '#566470',
+      bellyColor: '#f2f5f7',
+      finColor: '#3d4852',
+      stripeColor: '#2c353d',
+      chance: 0.03
     }
   ];
 
@@ -1651,7 +1794,7 @@ window.addEventListener('error', function(e) {
         level: Math.max(1, Number(parsed.level) || 1),
         xp: Math.max(0, Number(parsed.xp) || 0),
         ownedRods: Array.isArray(parsed.ownedRods) && parsed.ownedRods.length ? parsed.ownedRods : ['bamboo'],
-        equippedRod: FISHING_RODS.some(r => r.id === parsed.equippedRod) ? parsed.equippedRod : 'bamboo'
+        equippedRod: ALL_RODS.some(r => r.id === parsed.equippedRod) ? parsed.equippedRod : 'bamboo'
       };
     } catch (_) {
       return fallback;
@@ -1685,8 +1828,65 @@ window.addEventListener('error', function(e) {
     return Math.max(25, Math.round(fish.points * 0.65));
   }
 
+  const SEA_RODS = [
+    {
+      id: 'surf_basic',
+      name: 'Plażowa Surfcasting',
+      price: 450,
+      tensionGainMult: 0.62,
+      tensionDecayMult: 1.38,
+      pullSpeedMult: 1.48,
+      redBreakTime: 2.2,
+      blankColor: '#2980b9',
+      blankDark: '#1b5378',
+      reelColor: '#bdc3c7',
+      desc: 'Wędka morska odporna na sól i fale. Dobra na dorsza i makrelę.'
+    },
+    {
+      id: 'deep_sea',
+      name: 'Morski Pogromca',
+      price: 1100,
+      tensionGainMult: 0.48,
+      tensionDecayMult: 1.62,
+      pullSpeedMult: 1.85,
+      redBreakTime: 2.7,
+      blankColor: '#e67e22',
+      blankDark: '#a05514',
+      reelColor: '#f1c40f',
+      desc: 'Wzmocniony blank na barrakudy, tuńczyki i mieczniki.'
+    },
+    {
+      id: 'shark_hunter',
+      name: 'Łowca Rekinów',
+      price: 2400,
+      tensionGainMult: 0.36,
+      tensionDecayMult: 1.9,
+      pullSpeedMult: 2.25,
+      redBreakTime: 3.3,
+      blankColor: '#c0392b',
+      blankDark: '#7d2219',
+      reelColor: '#f39c12',
+      desc: 'Ekstremalny kij oceaniczny! Utrzyma nawet Żarłacza Białego.'
+    },
+    {
+      id: 'leviathan',
+      name: 'Tytan Oceanu',
+      price: 4800,
+      tensionGainMult: 0.26,
+      tensionDecayMult: 2.2,
+      pullSpeedMult: 2.75,
+      redBreakTime: 4.0,
+      blankColor: '#8e44ad',
+      blankDark: '#5b2c6f',
+      reelColor: '#00d2d3',
+      desc: 'Legendarny sprzęt głębinowy — maksymalna kontrola i tempo holu.'
+    }
+  ];
+
+  const ALL_RODS = [...FISHING_RODS, ...SEA_RODS];
+
   function getEquippedRod() {
-    return FISHING_RODS.find(r => r.id === econData.equippedRod) || FISHING_RODS[0];
+    return ALL_RODS.find(r => r.id === econData.equippedRod) || FISHING_RODS[0];
   }
 
   let state = STATE.IDLE;
@@ -1700,14 +1900,14 @@ window.addEventListener('error', function(e) {
 
   function loadFishIndex() {
     const base = {};
-    FISH_SPECIES.forEach(sp => {
+    [...FISH_SPECIES, ...SEA_FISH_SPECIES].forEach(sp => {
       base[sp.name] = { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
     });
     try {
       const raw = localStorage.getItem(INDEX_STORAGE_KEY);
       if (!raw) return base;
       const parsed = JSON.parse(raw);
-      FISH_SPECIES.forEach(sp => {
+      [...FISH_SPECIES, ...SEA_FISH_SPECIES].forEach(sp => {
         if (parsed[sp.name]) {
           base[sp.name] = { ...base[sp.name], ...parsed[sp.name] };
         }
@@ -1886,10 +2086,11 @@ window.addEventListener('error', function(e) {
   }
 
   function pickRandomFish() {
+    const pool = currentZone === 'sea' ? SEA_FISH_SPECIES : FISH_SPECIES;
     const r = Math.random();
     let acc = 0;
-    let chosen = FISH_SPECIES[0];
-    for (const sp of FISH_SPECIES) {
+    let chosen = pool[0];
+    for (const sp of pool) {
       acc += sp.chance;
       if (r <= acc) {
         chosen = sp;
@@ -2291,8 +2492,174 @@ window.addEventListener('error', function(e) {
       return;
     }
 
-    // Parametry dla pozostałych 12 gatunków
-    const isLong = (name === 'Szczupak' || name === 'Sandacz' || name === 'Ukleja' || name === 'Miętus');
+    // Specjalny Karaś — kształt zachowany, płetwy zmienione na naturalne brązowe, lekka tekstura łusek
+    if (name === 'Karaś') {
+      const crFin = locked ? fin : '#7a5230';
+      const crFinDark = locked ? outline : '#54361d';
+      const crBody = locked ? body : '#e5b238';
+      const crBelly = locked ? belly : '#f7ecc8';
+      const crBack = locked ? stripe : '#a6741e';
+
+      // Krótsza, zaokrąglona płetwa grzbietowa (brązowa z promieniami)
+      rect(8.6, 1.8, 9.2, 2.7, outline);
+      rect(9.1, 2.2, 8.2, 1.9, crFin);
+      if (!locked) {
+        for (let rxp = 9.8; rxp < 17.0; rxp += 1.2) {
+          rect(rxp, 2.2, 0.35, 1.9, crFinDark);
+        }
+      }
+
+      // Płetwy dolne (brązowe)
+      rect(11.4, 11.8, 5.2, 2.1, outline);
+      rect(11.8, 12.1, 4.4, 1.4, crFin);
+
+      // Wcięty ogon (brązowy)
+      drawTail(5.0, 7.6, 9.2, 5.6, crFin, false);
+      rect(2.6, 5.6, 2.8, 4.0, crBody);
+
+      // Krągły, wysoki korpus karasia
+      drawPixelEllipse(13.8, 7.6, 9.8, 5.1, (x, y, dx, dy) => {
+        if (dy > 0.44) return crBelly;
+        if (dy < -0.45) return crBack;
+        if (!locked && ((Math.floor(x) + Math.floor(y)) % 2 === 0)) return '#f0c854';
+        return crBody;
+      });
+
+      drawGill(19.6, 5.5, 4.2);
+      rect(21.4, 9.0, 3.0, 1.7, outline);
+      rect(21.8, 9.3, 2.2, 1.1, crFin);
+      drawEye(21.5, 6.4, '#f2dfa0', 0.95);
+      return;
+    }
+
+    // Specjalny Karp Królewski — rzędowe, duże łuski ("lustrzanka/królewski"), masywny grzbiet i wąsiki
+    if (name === 'Karp') {
+      const kFin = locked ? fin : '#6b4c32';
+      const kFinEdge = locked ? outline : '#47301d';
+      const kBody = locked ? body : '#5c6b3c';
+      const kBelly = locked ? belly : '#d9d0b4';
+      const kBack = locked ? stripe : '#2c361c';
+      const kScaleLight = locked ? body : '#7b8c52';
+      const kScaleDark = locked ? stripe : '#394624';
+
+      // Długa, niska płetwa grzbietowa z promieniami
+      rect(5.2, 1.5, 16.0, 2.3, outline);
+      rect(5.7, 1.9, 15.0, 1.5, kFin);
+      if (!locked) {
+        for (let rxp = 6.5; rxp < 20.4; rxp += 1.2) {
+          rect(rxp, 1.9, 0.4, 1.5, kFinEdge);
+        }
+      }
+
+      // Płetwa odbytowa i brzuszna
+      rect(14.4, 11.2, 5.0, 2.0, outline);
+      rect(14.8, 11.5, 4.2, 1.3, kFin);
+      rect(10.8, 11.0, 3.3, 2.1, outline);
+      rect(11.2, 11.3, 2.5, 1.4, kFin);
+
+      // Wcięty ogon karpia
+      drawTail(3.6, 7.6, 10.0, 6.8, kFin, false);
+      rect(0.9, 5.4, 3.3, 4.4, kBody);
+
+      // Masywny, lekko garbaty korpus karpia królewskiego
+      drawPixelEllipse(14.8, 7.5, 12.8, 4.5, (x, y, dx, dy) => {
+        if (dy > 0.54) return kBelly;
+        if (dy < -0.46) return kBack;
+        if (!locked) {
+          // Rzędy dużych łusek wzdłuż linii bocznej (charakterystyczne dla karpia królewskiego)
+          const row = Math.round((y - 3.0) / 1.9);
+          const col = Math.round((x - 5.0) / 2.2);
+          const onRim = (Math.abs((x - 5.0) % 2.2 - 1.1) > 0.85) || (Math.abs((y - 3.0) % 1.9 - 0.95) > 0.72);
+          if (row >= 1 && row <= 3 && x > 6.5 && x < 23.0) {
+            if (onRim) return kScaleDark;
+            return ((row + col) % 2 === 0) ? kScaleLight : kBody;
+          }
+        }
+        return kBody;
+      });
+
+      // Płetwa piersiowa
+      rect(21.6, 8.7, 4.2, 2.0, outline);
+      rect(22.0, 9.0, 3.4, 1.3, kFin);
+
+      // Pokrywa skrzelowa i wyraźne wąsiki przy pysku
+      drawGill(21.3, 5.5, 4.3);
+      rect(26.9, 7.5, 2.5, 0.9, outline);
+      rect(27.1, 7.7, 2.1, 0.5, kFin);
+      rect(25.8, 9.0, 1.3, 2.9, outline);
+      rect(26.0, 9.2, 0.9, 2.5, kFin);
+
+      drawEye(24.4, 6.2, '#f5d45e', 0.95);
+      return;
+    }
+
+    // Specjalny model Rekinów (Rekin Błękitny i Żarłacz Biały)
+    if (name === 'Rekin Błękitny' || name === 'Żarłacz Biały') {
+      const isGreat = name === 'Żarłacz Biały';
+      const sBody = locked ? body : (isGreat ? '#566470' : '#2c5c8a');
+      const sBelly = locked ? belly : '#f2f6fa';
+      const sFin = locked ? fin : (isGreat ? '#3a454f' : '#1f4263');
+      // Wysoka trójkątna płetwa grzbietowa
+      rect(11.0, 0.2, 4.4, 4.0, outline);
+      rect(11.4, 0.8, 3.6, 3.2, sFin);
+      rect(11.8, 0.2, 2.0, 1.5, sFin);
+      // Asymetryczny ogon rekina
+      drawTail(3.2, 7.6, 11.4, 8.2, sFin, false);
+      rect(1.0, 5.2, 3.2, 4.4, sBody);
+      // Płetwa piersiowa
+      rect(16.0, 10.6, 5.6, 2.8, outline);
+      rect(16.4, 10.9, 4.8, 2.0, sFin);
+      // Torpedowaty korpus
+      drawPixelEllipse(14.5, 7.6, 13.0, isGreat ? 4.6 : 3.9, (x, y, dx, dy) => {
+        if (dy > 0.30) return sBelly;
+        return sBody;
+      });
+      // Pięć szczelin skrzelowych
+      for (let g = 0; g < 4; g++) {
+        rect(18.2 + g * 1.1, 6.2, 0.45, 2.8, outline);
+      }
+      // Szpiczasty pysk i zęby
+      rect(24.0, 8.9, 3.2, 1.2, outline);
+      if (!locked) {
+        for (let z = 0; z < 3; z++) rect(24.3 + z * 0.9, 9.0, 0.45, 0.65, '#ffffff');
+      }
+      drawEye(23.5, 6.3, '#111111', 0.8);
+      return;
+    }
+
+    // Specjalny Miecznik (z długim mieczem i wysoką płetwą grzbietową)
+    if (name === 'Miecznik') {
+      const mBody = locked ? body : '#325a82';
+      const mBelly = locked ? belly : '#dbe9f5';
+      const mFin = locked ? fin : '#1c3754';
+      rect(12.2, 0.3, 4.2, 4.0, outline);
+      rect(12.6, 0.7, 3.4, 3.4, mFin);
+      drawTail(3.2, 7.6, 10.8, 7.6, mFin, false);
+      drawPixelEllipse(13.8, 7.6, 11.4, 3.8, (x, y, dx, dy) => dy > 0.38 ? mBelly : mBody);
+      // Długi miecz z przodu
+      rect(24.5, 6.9, 9.0, 1.2, outline);
+      rect(24.6, 7.1, 8.6, 0.8, locked ? fin : '#c7d9e8');
+      drawGill(19.6, 5.6, 3.8);
+      drawEye(22.2, 6.3, '#e6f7ff', 0.9);
+      return;
+    }
+
+    // Specjalna Flądra (płaska, z pomarańczowymi plamkami)
+    if (name === 'Flądra') {
+      const fBody = locked ? body : '#7a6345';
+      const fSpot = locked ? stripe : '#d97a3a';
+      drawTail(4.8, 7.6, 7.2, 5.0, fin, true);
+      drawPixelEllipse(14.0, 7.6, 10.6, 5.8, (x, y, dx, dy) => {
+        if (!locked && ((Math.floor(x * 0.7) + Math.floor(y * 0.9)) % 4 === 0)) return fSpot;
+        return fBody;
+      });
+      drawEye(20.6, 5.8, '#ffe066', 0.85);
+      drawEye(21.4, 7.6, '#ffe066', 0.75);
+      return;
+    }
+
+    // Parametry dla pozostałych gatunków
+    const isLong = (name === 'Szczupak' || name === 'Sandacz' || name === 'Ukleja' || name === 'Miętus' || name === 'Barrakuda' || name === 'Makrela' || name === 'Sardynka');
     const isTall = (name === 'Leszcz' || name === 'Karaś' || name === 'Karp');
     const erx = isLong ? 12.2 : (isTall ? 10.5 : 11.2);
     const ery = isLong ? 3.5 : (isTall ? 5.6 : 4.6);
@@ -2546,7 +2913,9 @@ window.addEventListener('error', function(e) {
     // Gradient pasowy nieba w stylu blokowym
     const skyBands = currentZone === 'ice'
       ? ['#6f98bd', '#83abd0', '#9abfd9', '#b7d5e8', '#d6eaf5']
-      : ['#4f93e0', '#5fa2e8', '#74b4f0', '#8ec5f5', '#a9d7fa'];
+      : currentZone === 'sea'
+        ? ['#2b82c9', '#3d99dc', '#58b1e8', '#7fc8f0', '#b5e3f7']
+        : ['#4f93e0', '#5fa2e8', '#74b4f0', '#8ec5f5', '#a9d7fa'];
     const bandH = Math.ceil(horizonY / skyBands.length);
     skyBands.forEach((col, i) => {
       ctx.fillStyle = col;
@@ -2576,6 +2945,13 @@ window.addEventListener('error', function(e) {
   function drawTerrainAndTrees() {
     const horizonY = Math.floor(vh * 0.42);
     const waterTopY = Math.floor(vh * 0.46);
+
+    if (currentZone === 'sea') {
+      // Otwarty horyzont morski (bez drzew na horyzoncie)
+      ctx.fillStyle = '#0f4c81';
+      ctx.fillRect(0, horizonY - 2, vw, waterTopY - horizonY + 8);
+      return;
+    }
 
     // Daleki pas trawy/śniegu
     ctx.fillStyle = currentZone === 'ice' ? '#dcebf5' : '#4e9137';
@@ -2665,6 +3041,44 @@ window.addEventListener('error', function(e) {
       ctx.fillRect(0, shoreY, vw, vh - shoreY);
       ctx.fillStyle = '#edf7ff';
       ctx.fillRect(0, shoreY - 12, vw, 22);
+      return;
+    }
+
+    if (currentZone === 'sea') {
+      // Głębokie turkusowo-niebieskie morze
+      ctx.fillStyle = '#0b5a8a';
+      ctx.fillRect(0, waterTopY, vw, shoreY - waterTopY);
+      const rows = 10;
+      const rowH = (shoreY - waterTopY) / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = waterTopY + r * rowH;
+        const offset = Math.sin(time * 2.6 + r * 0.9) * 26;
+        ctx.fillStyle = r % 2 === 0 ? 'rgba(46, 178, 214, 0.32)' : 'rgba(10, 62, 102, 0.30)';
+        for (let x = -60; x < vw + 60; x += 100) {
+          ctx.fillRect(x + offset, y + 4, 58, Math.max(4, rowH * 0.32));
+        }
+      }
+      // Biała piana morska przy brzegu
+      ctx.fillStyle = 'rgba(240, 252, 255, 0.78)';
+      const foamWave = Math.sin(time * 2.4) * 5;
+      for (let x = 0; x < vw; x += 28) {
+        const fw = Math.sin(time * 2.0 + x * 0.05) * 4;
+        ctx.fillRect(x, shoreY - 18 + foamWave + fw, 24, 9);
+      }
+      // Plaża: złoty piasek zamiast trawy i ziemi!
+      ctx.fillStyle = '#d9b56c';
+      ctx.fillRect(0, shoreY - 8, vw, vh - shoreY + 10);
+      ctx.fillStyle = '#e8cb82';
+      ctx.fillRect(0, shoreY - 10, vw, 14);
+      // Drobne detale piasku (kropki i muszelki)
+      ctx.fillStyle = '#c49d54';
+      for (let x = 10; x < vw; x += 38) {
+        ctx.fillRect(x, shoreY + 12 + (x % 17), 6, 4);
+      }
+      ctx.fillStyle = '#fff0d9';
+      for (let x = 28; x < vw; x += 110) {
+        ctx.fillRect(x, shoreY + 18, 7, 5);
+      }
       return;
     }
 
@@ -3073,11 +3487,25 @@ window.addEventListener('error', function(e) {
     return 'Bardzo trudna';
   }
 
+  let activeIndexTab = 'fresh';
+  const tabIndexFresh = document.getElementById('tab-index-fresh');
+  const tabIndexSea = document.getElementById('tab-index-sea');
+
+  function updateIndexTabs() {
+    if (!tabIndexFresh || !tabIndexSea) return;
+    tabIndexFresh.style.background = activeIndexTab === 'fresh' ? '#2ecc71' : '#3a3f4a';
+    tabIndexFresh.style.color = activeIndexTab === 'fresh' ? '#fff' : '#cfd6e0';
+    tabIndexSea.style.background = activeIndexTab === 'sea' ? '#2980b9' : '#3a3f4a';
+    tabIndexSea.style.color = activeIndexTab === 'sea' ? '#fff' : '#cfd6e0';
+  }
+
   function renderFishIndex() {
+    updateIndexTabs();
+    const list = activeIndexTab === 'sea' ? SEA_FISH_SPECIES : FISH_SPECIES;
     indexGrid.innerHTML = '';
     let discoveredCount = 0;
 
-    FISH_SPECIES.forEach(sp => {
+    list.forEach(sp => {
       const data = fishIndexData[sp.name] || { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
       const isDiscovered = data.count > 0;
       if (isDiscovered) discoveredCount++;
@@ -3115,13 +3543,16 @@ window.addEventListener('error', function(e) {
       indexGrid.appendChild(card);
     });
 
-    indexProgress.textContent = `Odkryto: ${discoveredCount} / ${FISH_SPECIES.length}`;
+    indexProgress.textContent = `Odkryto: ${discoveredCount} / ${list.length}`;
   }
 
   function openFishIndex() {
+    activeIndexTab = currentZone === 'sea' ? 'sea' : 'fresh';
     renderFishIndex();
     indexModal.style.display = 'flex';
   }
+  if (tabIndexFresh) tabIndexFresh.addEventListener('click', () => { activeIndexTab = 'fresh'; renderFishIndex(); });
+  if (tabIndexSea) tabIndexSea.addEventListener('click', () => { activeIndexTab = 'sea'; renderFishIndex(); });
 
   function closeFishIndex() {
     indexModal.style.display = 'none';
@@ -3173,7 +3604,7 @@ window.addEventListener('error', function(e) {
   }
 
   function buyOrEquipRod(rodId) {
-    const rod = FISHING_RODS.find(r => r.id === rodId);
+    const rod = ALL_RODS.find(r => r.id === rodId);
     if (!rod) return;
     if (!econData.ownedRods.includes(rodId)) {
       if (econData.money < rod.price) return;
@@ -3196,8 +3627,13 @@ window.addEventListener('error', function(e) {
     btnExchange100.disabled = !canExchange;
     btnExchangeAll.disabled = !canExchange;
 
+    const shopTitle = document.querySelector('.shop-header h2');
+    if (shopTitle) {
+      shopTitle.textContent = currentZone === 'sea' ? 'SKLEP MORSKI (CIĘŻKI SPRZĘT)' : 'SKLEP WĘDKARSKI';
+    }
+    const activeShopRods = currentZone === 'sea' ? SEA_RODS : FISHING_RODS;
     rodsGrid.innerHTML = '';
-    FISHING_RODS.forEach(rod => {
+    activeShopRods.forEach(rod => {
       const owned = econData.ownedRods.includes(rod.id);
       const equipped = econData.equippedRod === rod.id;
       const canAfford = econData.money >= rod.price;
@@ -3258,26 +3694,34 @@ window.addEventListener('error', function(e) {
     const h = minimapCanvas.height;
     mctx.clearRect(0, 0, w, h);
 
-    // Lewa połowa: Letnie Jezioro
+    const tw = w / 3;
+    // 1. Letnie Jezioro
     mctx.fillStyle = '#2e7d32';
-    mctx.fillRect(0, 0, w / 2, h);
+    mctx.fillRect(0, 0, tw, h);
     mctx.fillStyle = '#2163a8';
-    mctx.fillRect(4, 14, w / 2 - 8, h - 22);
+    mctx.fillRect(3, 14, tw - 6, h - 22);
 
-    // Prawa połowa: Podlodowe
+    // 2. Podlodowe
     mctx.fillStyle = '#9bb6cc';
-    mctx.fillRect(w / 2, 0, w / 2, h);
+    mctx.fillRect(tw, 0, tw, h);
     mctx.fillStyle = '#d8effc';
-    mctx.fillRect(w / 2 + 4, 14, w / 2 - 8, h - 22);
+    mctx.fillRect(tw + 3, 14, tw - 6, h - 22);
     mctx.fillStyle = '#123a63';
-    mctx.fillRect(w / 2 + 18, 28, 20, 12);
+    mctx.fillRect(tw + 11, 28, 16, 10);
 
-    // Podziałka
+    // 3. Morze (Plaża)
+    mctx.fillStyle = '#e0be73';
+    mctx.fillRect(tw * 2, 0, tw, h);
+    mctx.fillStyle = '#0b5a8a';
+    mctx.fillRect(tw * 2 + 2, 10, tw - 4, h - 28);
+
+    // Podziałki
     mctx.fillStyle = '#111';
-    mctx.fillRect(w / 2 - 1, 0, 2, h);
+    mctx.fillRect(tw - 1, 0, 2, h);
+    mctx.fillRect(tw * 2 - 1, 0, 2, h);
 
     // Znacznik aktywnego łowiska
-    const markerX = currentZone === 'ice' ? w * 0.75 : w * 0.25;
+    const markerX = currentZone === 'ice' ? tw * 1.5 : (currentZone === 'sea' ? tw * 2.5 : tw * 0.5);
     mctx.fillStyle = '#ffe066';
     mctx.fillRect(markerX - 5, h / 2 - 11, 10, 10);
     mctx.strokeStyle = '#111';
@@ -3285,8 +3729,9 @@ window.addEventListener('error', function(e) {
     mctx.strokeRect(markerX - 5, h / 2 - 11, 10, 10);
   }
 
+  const zoneTagSea = document.getElementById('zone-tag-sea');
   function switchZone(zone) {
-    if (zone !== 'lake' && zone !== 'ice') return;
+    if (zone !== 'lake' && zone !== 'ice' && zone !== 'sea') return;
     if (state !== STATE.IDLE && state !== STATE.ESCAPED) {
       resetToIdle();
     }
@@ -3296,12 +3741,15 @@ window.addEventListener('error', function(e) {
     });
     if (zoneTagLake) zoneTagLake.textContent = zone === 'lake' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NAD JEZIORO';
     if (zoneTagIce) zoneTagIce.textContent = zone === 'ice' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NA LÓD';
+    if (zoneTagSea) zoneTagSea.textContent = zone === 'sea' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NAD MORZE';
     drawMinimap();
     mapModal.style.display = 'none';
     setStatus(
       zone === 'ice'
         ? 'Łowisko podlodowe: krótka wędka i przerębel. Naciśnij ZARZUĆ'
-        : 'Letnie jezioro: Naciśnij ZARZUĆ',
+        : zone === 'sea'
+          ? 'Plaża i Morze: sprawdź Sklep Morski i Indeks Morski! Naciśnij ZARZUĆ'
+          : 'Letnie jezioro: Naciśnij ZARZUĆ',
       '#ffe066'
     );
   }
@@ -3327,13 +3775,6 @@ window.addEventListener('error', function(e) {
   requestAnimationFrame(loop);
 })();
 </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .catch((err) => console.error('Błąd rejestracji SW:', err));
-    });
-  }
-</script>
+
 </body>
 </html>
