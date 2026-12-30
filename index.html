@@ -2041,205 +2041,197 @@
   // =========================================================
   
   function drawDetailedFish(targetCtx, fish, ox, oy, px, locked = false) {
+    const name = fish.name;
+    const outline = '#12151c';
     const fin = locked ? '#2b303a' : fish.finColor;
     const body = locked ? '#373d4a' : fish.bodyColor;
     const belly = locked ? '#2a2f3a' : fish.bellyColor;
     const stripe = locked ? '#22262f' : fish.stripeColor;
-    const name = fish.name;
 
-    const r = (x, y, w, h, col) => {
+    const p = (x, y, w, h, col) => {
       targetCtx.fillStyle = col;
-      targetCtx.fillRect(Math.round(ox + x * px), Math.round(oy + y * px), Math.round(w * px), Math.round(h * px));
+      targetCtx.fillRect(
+        Math.round(ox + x * px),
+        Math.round(oy + y * px),
+        Math.max(1, Math.round(w * px)),
+        Math.max(1, Math.round(h * px))
+      );
+    };
+    const box = (x, y, w, h, col) => {
+      p(x - 0.35, y - 0.35, w + 0.7, h + 0.7, outline);
+      p(x, y, w, h, col);
     };
 
     if (name === 'Węgorz') {
-      // Długie, wężowate ciało
-      r(-2, 2, 14, 2, body);
-      r(0, 3, 12, 1, belly);
-      r(-3, 2, 2, 2, fin);
-      r(1, 1, 9, 1, fin);
-      r(11, 2, 2, 2, body);
-      r(12, 2.2, 0.7, 0.7, locked ? '#555' : '#fff');
-      r(12.3, 2.3, 0.4, 0.4, '#111');
+      // Wężowaty korpus z cieniowaniem i ciągłą płetwą
+      p(-3.4, 1.7, 2.2, 2.6, outline);
+      p(-3.0, 2.0, 1.8, 2.0, fin);
+      box(0.5, 0.9, 9.5, 0.9, fin);
+      box(-2.2, 1.8, 14.4, 2.3, body);
+      p(0.2, 3.2, 11.6, 0.9, belly);
+      for (let i = 1; i <= 10; i += 2.2) p(i, 2.1, 1.1, 0.8, stripe);
+      p(12.2, 2.2, 0.8, 0.8, locked ? '#555' : '#fff');
+      p(12.5, 2.4, 0.4, 0.4, '#111');
       return;
     }
 
     if (name === 'Sum') {
-      // Masywna głowa, długie wąsy, ciemny szeroki korpus
-      r(-2, 1.5, 2, 3, fin);
-      r(-3, 1, 1, 4, fin);
-      r(0, 1, 9, 4, body);
-      r(8, 0.5, 4, 4.5, body);
-      r(1, 3.8, 10, 1.2, belly);
-      r(2, 0.3, 5, 0.8, fin);
-      // Ciemne plamki
-      r(2, 1.5, 1, 1, stripe); r(5, 2.2, 1.2, 1, stripe); r(7.5, 1.4, 1, 1, stripe);
-      // Wąsy suma
-      r(11.8, 2.8, 2.5, 0.45, fin);
-      r(11.8, 3.8, 2.2, 0.45, fin);
-      r(11.5, 4.5, 1.8, 0.4, fin);
-      // Oko
-      r(10.5, 1.4, 0.9, 0.9, locked ? '#555' : '#ffe066');
-      r(10.8, 1.6, 0.45, 0.45, '#111');
+      // Masywny sum z wąsami i cętkami
+      p(-3.6, 0.8, 2.2, 4.4, outline);
+      p(-3.2, 1.2, 1.6, 3.6, fin);
+      box(1.8, 0.2, 5.6, 1.0, fin);
+      box(0, 1.0, 9.4, 4.1, body);
+      box(8.0, 0.5, 4.2, 4.6, body);
+      p(0.8, 3.8, 10.8, 1.3, belly);
+      for (let i = 1.4; i <= 8.5; i += 1.9) {
+        p(i, 1.5, 1.0, 0.9, stripe);
+        p(i + 0.5, 2.7, 0.9, 0.8, stripe);
+      }
+      p(11.8, 2.6, 3.0, 0.55, outline);
+      p(11.8, 3.8, 2.7, 0.55, outline);
+      p(11.4, 4.6, 2.1, 0.5, outline);
+      p(10.5, 1.4, 1.0, 1.0, locked ? '#555' : '#ffe066');
+      p(10.8, 1.65, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Szczupak') {
-      // Długi, smukły drapieżnik z płetwami z tyłu i kaczym pyskiem
-      r(-2, 1.2, 2, 3.6, fin);
-      r(-3, 0.5, 1, 2, fin); r(-3, 3.5, 1, 2, fin);
-      r(0, 1.2, 10, 3.2, body);
-      r(10, 1.8, 3, 1.8, body); // długi pysk
-      r(1, 3.5, 9, 1, belly);
-      // Płetwa grzbietowa i odbytowa cofnięte do ogona
-      r(1, 0.2, 2.5, 1, fin);
-      r(1.5, 4.4, 2, 0.9, fin);
-      // Jasne cętki szczupaka
-      for (let i = 1; i <= 8; i += 2) {
-        r(i, 1.6, 1, 0.7, stripe);
-        r(i + 0.6, 2.5, 1, 0.7, stripe);
+      // Smukły szczupak z kaczym pyskiem i płetwami z tyłu
+      p(-3.5, 0.3, 2.0, 5.4, outline);
+      p(-3.1, 0.7, 1.4, 4.6, fin);
+      box(0.8, 0.1, 2.8, 1.1, fin);
+      box(1.2, 4.4, 2.4, 1.0, fin);
+      box(0, 1.2, 10.2, 3.2, body);
+      box(10.0, 1.8, 3.6, 1.8, body);
+      p(0.8, 3.5, 9.2, 0.9, belly);
+      for (let i = 1.0; i <= 9.0; i += 1.8) {
+        p(i, 1.6, 1.0, 0.7, locked ? '#22262f' : '#d8e39b');
+        p(i + 0.6, 2.6, 0.9, 0.7, stripe);
       }
-      r(10, 1.9, 0.9, 0.9, locked ? '#555' : '#fff');
-      r(10.4, 2.1, 0.45, 0.45, '#111');
+      p(10.2, 1.9, 0.9, 0.9, locked ? '#555' : '#ffe066');
+      p(10.55, 2.15, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Sandacz') {
-      // Podwójna płetwa grzbietowa i wyraźne poprzeczne pasy
-      r(-2, 1, 2, 4, fin);
-      r(-3, 0.4, 1, 1.6, fin); r(-3, 4, 1, 1.6, fin);
-      r(0, 1, 10, 4, body);
-      r(10, 1.8, 2.5, 2.2, body);
-      r(1, 3.7, 9, 1.3, belly);
-      // Dwie płetwy grzbietowe
-      r(1.5, -0.3, 3, 1.3, fin);
-      r(5.2, -0.2, 2.8, 1.2, fin);
-      r(3, 5, 2, 0.8, fin);
-      // Pasy
-      for (let i = 1; i <= 8; i += 1.6) {
-        r(i, 1, 0.7, 2.6, stripe);
-      }
-      // Szklane oko
-      r(10, 2, 1, 1, locked ? '#555' : '#e6f7ff');
-      r(10.4, 2.2, 0.45, 0.45, '#111');
-      return;
-    }
-
-    if (name === 'Leszcz' || name === 'Karaś' || name === 'Karp') {
-      // Wysoki, szeroki grzbiet
-      r(-2, 1, 2, 4, fin);
-      r(-3, 0, 1, 2, fin); r(-3, 4, 1, 2, fin);
-      r(0, 0.5, 9, 5, body);
-      r(9, 1.2, 2, 3.6, body);
-      r(11, 2, 1, 2, body);
-      r(1, 3.8, 8.5, 1.7, belly);
-      // Wysoka płetwa grzbietowa
-      r(2, -0.7, 4.5, 1.2, fin);
-      r(4, 5.5, 2.5, 0.9, fin);
-      if (name === 'Karp') {
-        // Łuski i mały wąsik
-        for (let i = 2; i <= 8; i += 2) {
-          r(i, 1.2, 0.7, 2.4, stripe);
-        }
-        r(11.6, 3.2, 1, 0.5, fin);
-      } else if (name === 'Leszcz') {
-        r(2.5, -1.1, 2, 0.7, fin);
-        r(2, 1.4, 6, 0.5, stripe);
-      }
-      r(9.5, 1.8, 1, 1, locked ? '#555' : '#fff');
-      r(9.9, 2.0, 0.5, 0.5, '#111');
+      // Podwójna płetwa grzbietowa i pasy
+      p(-3.5, 0.3, 2.0, 5.4, outline);
+      p(-3.1, 0.7, 1.4, 4.6, fin);
+      box(1.2, -0.5, 3.6, 1.5, fin);
+      box(5.4, -0.3, 3.2, 1.3, fin);
+      box(2.8, 5.0, 2.5, 0.9, fin);
+      box(0, 1.0, 10.2, 4.0, body);
+      box(10.0, 1.8, 2.8, 2.2, body);
+      p(0.8, 3.8, 9.2, 1.2, belly);
+      for (let i = 1.0; i <= 8.6; i += 1.6) p(i, 1.0, 0.75, 2.8, stripe);
+      p(10.2, 2.0, 1.0, 1.0, locked ? '#555' : '#e6f7ff');
+      p(10.55, 2.25, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Okoń') {
-      // Charakterystyczna kolczasta płetwa grzbietowa i pionowe pasy
-      r(-2, 1, 2, 4, fin);
-      r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
-      r(0, 1, 10, 4, body);
-      r(10, 1.8, 2, 2.4, body);
-      r(1, 3.5, 9, 1.5, belly);
-      // Czerwone płetwy brzuszne i kolczasty grzbiet
-      r(2, -0.6, 4.5, 1.6, stripe);
-      r(5.5, -0.4, 1, 1.2, '#111');
-      r(3.5, 5, 2.2, 1, fin);
-      r(7, 4.8, 1.6, 0.9, fin);
-      // Wyraźne pionowe pasy okonia
-      for (let i = 1; i <= 8; i += 1.7) {
-        r(i, 1, 0.85, 3, stripe);
+      // Kolczasty okoń w stylu retro-piksel
+      p(-3.5, 0.1, 2.0, 5.8, outline);
+      p(-3.1, 0.5, 1.4, 5.0, '#f39c12');
+      box(1.6, -1.0, 4.8, 2.0, '#58b847');
+      box(6.8, -0.4, 2.6, 1.4, '#58b847');
+      box(3.2, 5.0, 2.6, 1.1, '#f39c12');
+      box(7.0, 4.8, 1.9, 1.0, '#f39c12');
+      box(0, 1.0, 10.2, 4.0, body);
+      box(10.0, 1.8, 2.2, 2.4, body);
+      p(0.8, 3.7, 9.4, 1.3, belly);
+      for (let i = 1.0; i <= 8.8; i += 1.65) p(i, 1.0, 0.85, 3.0, stripe);
+      p(9.8, 1.9, 1.0, 1.0, locked ? '#555' : '#ffe066');
+      p(10.15, 2.15, 0.45, 0.45, '#111');
+      return;
+    }
+
+    if (name === 'Leszcz' || name === 'Karaś' || name === 'Karp') {
+      // Wysoki grzbiet + łuski
+      p(-3.5, 0.0, 2.0, 6.0, outline);
+      p(-3.1, 0.4, 1.4, 5.2, fin);
+      box(1.8, name === 'Leszcz' ? -1.4 : -0.9, 4.8, name === 'Leszcz' ? 2.3 : 1.8, fin);
+      box(3.8, 5.4, 2.8, 1.0, fin);
+      box(0, 0.5, 9.4, 5.0, body);
+      box(9.2, 1.2, 2.2, 3.6, body);
+      box(11.2, 2.0, 1.1, 2.0, body);
+      p(0.8, 3.8, 8.8, 1.7, belly);
+      for (let y = 1.3; y <= 3.3; y += 1.0) {
+        for (let x = 1.6; x <= 8.2; x += 1.5) {
+          p(x, y, 0.85, 0.65, stripe);
+        }
       }
-      r(9.6, 1.9, 1, 1, locked ? '#555' : '#ffe066');
-      r(10, 2.1, 0.5, 0.5, '#111');
+      if (name === 'Karp') p(11.8, 3.2, 1.2, 0.55, fin);
+      p(9.6, 1.8, 1.0, 1.0, locked ? '#555' : '#fff');
+      p(10.0, 2.05, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Pstrąg') {
-      // Smukły, różowy pas wzdłuż boku i kropki
-      r(-2, 1.2, 2, 3.6, fin);
-      r(-3, 0.4, 1, 1.6, fin); r(-3, 4, 1, 1.6, fin);
-      r(0, 1, 10, 3.8, body);
-      r(10, 1.6, 2, 2.4, body);
-      r(1, 3.4, 9, 1.4, belly);
-      r(1, 2.2, 9, 0.8, stripe); // różowy pas tęczowy
-      r(3, -0.2, 3, 1.2, fin);
-      r(4, 4.8, 2, 0.8, fin);
-      // Kropki
-      for (let i = 1.5; i <= 8; i += 1.6) {
-        r(i, 1.2, 0.6, 0.6, '#1f2922');
-      }
-      r(9.8, 1.8, 0.9, 0.9, locked ? '#555' : '#fff');
-      r(10.2, 2, 0.45, 0.45, '#111');
+      // Tęczowy pas i kropki
+      p(-3.4, 0.3, 1.9, 5.4, outline);
+      p(-3.0, 0.7, 1.3, 4.6, fin);
+      box(2.6, -0.5, 3.4, 1.5, fin);
+      box(3.8, 4.9, 2.4, 0.9, fin);
+      box(0, 1.0, 10.2, 3.9, body);
+      box(10.0, 1.6, 2.2, 2.5, body);
+      p(0.8, 3.5, 9.2, 1.3, belly);
+      p(0.8, 2.2, 9.4, 0.85, locked ? '#22262f' : '#e05b84');
+      for (let i = 1.4; i <= 8.6; i += 1.5) p(i, 1.2, 0.65, 0.65, '#1c2126');
+      p(9.8, 1.8, 1.0, 1.0, locked ? '#555' : '#fff');
+      p(10.2, 2.05, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Ukleja') {
-      // Bardzo smukła, srebrzysta
-      r(-2, 1.8, 2, 2.4, fin);
-      r(-3, 1.2, 1, 1.2, fin); r(-3, 3.6, 1, 1.2, fin);
-      r(0, 1.6, 10, 2.6, body);
-      r(10, 2, 2, 1.8, body);
-      r(0.5, 3, 9.5, 1.2, belly);
-      r(4, 0.8, 2.5, 0.8, fin);
-      r(10.2, 2.1, 0.8, 0.8, locked ? '#555' : '#fff');
-      r(10.5, 2.25, 0.4, 0.4, '#111');
+      // Smukła srebrzysta ukleja
+      p(-3.4, 1.1, 1.9, 3.8, outline);
+      p(-3.0, 1.5, 1.3, 3.0, fin);
+      box(3.8, 0.6, 2.8, 1.1, fin);
+      box(0, 1.6, 10.4, 2.7, body);
+      box(10.2, 2.0, 2.2, 1.8, body);
+      p(0.6, 3.1, 9.8, 1.2, belly);
+      p(10.3, 2.1, 0.9, 0.9, locked ? '#555' : '#fff');
+      p(10.65, 2.3, 0.45, 0.45, '#111');
       return;
     }
 
     if (name === 'Płoć' || name === 'Wzdręga') {
-      // Klasyczna sylwetka z czerwonymi płetwami i czerwonym okiem
-      r(-2, 1, 2, 4, fin);
-      r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
-      r(0, 0.9, 9.5, 4.2, body);
-      r(9.5, 1.6, 2.2, 2.8, body);
-      r(1, 3.5, 8.5, 1.6, belly);
-      r(3, -0.3, 3, 1.2, fin);
-      r(4.5, 5.1, 2, 0.9, fin);
-      r(7.5, 4.8, 1.5, 0.8, fin);
-      r(9.8, 1.9, 1, 1, locked ? '#555' : (name === 'Wzdręga' ? '#ff9f1a' : '#ff4d4d'));
-      r(10.2, 2.1, 0.45, 0.45, '#111');
+      // Czerwone płetwy i oko
+      p(-3.4, 0.2, 1.9, 5.6, outline);
+      p(-3.0, 0.6, 1.3, 4.8, fin);
+      box(2.8, -0.6, 3.4, 1.5, fin);
+      box(4.2, 5.0, 2.4, 1.0, fin);
+      box(7.2, 4.7, 1.8, 0.9, fin);
+      box(0, 0.9, 9.8, 4.2, body);
+      box(9.6, 1.6, 2.3, 2.8, body);
+      p(0.8, 3.6, 8.8, 1.5, belly);
+      for (let y = 1.5; y <= 3.1; y += 1.0) {
+        for (let x = 1.5; x <= 8.0; x += 1.6) p(x, y, 0.8, 0.6, stripe);
+      }
+      p(9.9, 1.9, 1.0, 1.0, locked ? '#555' : (name === 'Wzdręga' ? '#ff9f1a' : '#ff4d4d'));
+      p(10.25, 2.15, 0.45, 0.45, '#111');
       return;
     }
 
-    // Lin, Miętus, Amur - indywidualne akcenty
-    r(-2, 1, 2, 4, fin);
-    r(-3, 0.2, 1, 1.8, fin); r(-3, 4, 1, 1.8, fin);
-    r(0, 0.8, 10, 4.4, body);
-    r(10, 1.6, 2, 2.8, body);
-    r(1, 3.6, 9, 1.6, belly);
+    // Lin, Miętus, Amur
+    p(-3.4, 0.2, 1.9, 5.6, outline);
+    p(-3.0, 0.6, 1.3, 4.8, fin);
+    box(name === 'Miętus' ? 1.0 : 2.4, -0.7, name === 'Miętus' ? 7.6 : 4.2, 1.6, fin);
+    box(name === 'Miętus' ? 2.0 : 3.8, 5.1, name === 'Miętus' ? 6.2 : 2.7, 1.0, fin);
+    box(0, 0.8, 10.2, 4.4, body);
+    box(10.0, 1.6, 2.2, 2.8, body);
+    p(0.8, 3.6, 9.2, 1.6, belly);
     if (name === 'Miętus') {
-      r(1, -0.2, 7.5, 1, fin);
-      r(2, 5.2, 6, 0.8, fin);
-      r(11.6, 3.6, 1.1, 0.6, fin); // bródka miętusa
+      p(11.7, 3.6, 1.2, 0.65, fin);
+      for (let i = 1.2; i <= 8.8; i += 1.7) p(i, 1.4, 0.9, 1.5, stripe);
     } else if (name === 'Amur') {
-      r(3, -0.4, 3.5, 1.2, fin);
-      r(4, 5.2, 2.2, 0.8, fin);
-      for (let i = 1.5; i <= 8.5; i += 2) r(i, 1.4, 0.8, 2, stripe);
-    } else {
-      // Lin
-      r(2.5, -0.5, 4, 1.3, fin);
-      r(4, 5.2, 2.5, 0.9, fin);
+      for (let y = 1.3; y <= 3.2; y += 1.0) {
+        for (let x = 1.4; x <= 8.6; x += 1.5) p(x, y, 0.85, 0.65, stripe);
+      }
     }
-    r(9.6, 1.8, 1, 1, locked ? '#555' : (name === 'Lin' ? '#ff9f1a' : '#fff'));
-    r(10, 2, 0.5, 0.5, '#111');
+    p(9.7, 1.8, 1.0, 1.0, locked ? '#555' : (name === 'Lin' ? '#ff9f1a' : '#fff'));
+    p(10.1, 2.05, 0.45, 0.45, '#111');
   }
 
   function drawFishPreview(fish) {
