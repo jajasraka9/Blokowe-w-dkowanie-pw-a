@@ -1042,6 +1042,12 @@
 <link rel="apple-touch-icon" href="./icon.svg">
 </head>
 <body>
+<script>
+window.addEventListener('error', function(e) {
+  console.error('Game error:', e.message, e.filename, e.lineno);
+});
+</script>
+
 
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
