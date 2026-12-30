@@ -1,24 +1,9 @@
-const CACHE_NAME = 'blokowe-wedkowanie-v18';
+const CACHE_NAME = 'blokowe-wedkowanie-v17';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
-  './assets/fish/ukleja.png',
-  './assets/fish/ploc.png',
-  './assets/fish/wzdrega.png',
-  './assets/fish/karas.png',
-  './assets/fish/okon.png',
-  './assets/fish/lin.png',
-  './assets/fish/leszcz.png',
-  './assets/fish/pstrag.png',
-  './assets/fish/karp.png',
-  './assets/fish/mietus.png',
-  './assets/fish/sandacz.png',
-  './assets/fish/wegorz.png',
-  './assets/fish/amur.png',
-  './assets/fish/szczupak.png',
-  './assets/fish/sum.png'
+  './icon.svg'
 ];
 
 // Instalacja i zapisanie plików w cache
