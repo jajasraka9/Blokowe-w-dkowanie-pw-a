@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blokowe-wedkowanie-v20-fix10';
+const CACHE_NAME = 'blokowe-wedkowanie-v20-fix12';
 const ASSETS = [
   './',
   './index.html',
