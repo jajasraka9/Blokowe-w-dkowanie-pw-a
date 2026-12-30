@@ -2066,6 +2066,7 @@ window.addEventListener('error', function(e) {
   };
   const fishSprites = {};
 
+
   function drawDetailedFish(targetCtx, fish, ox, oy, px, locked = false) {
     const name = fish.name;
     // Mniejsza siatka (1/3 jednostki bazowej) daje dużo bogatszy, szczegółowy piksel-art jak na planszy
@@ -2179,40 +2180,86 @@ window.addEventListener('error', function(e) {
       return;
     }
 
-    // Specjalny Sum (profil ryby dennej — bez ludzkiej twarzy, wyraźny pysk i wąsy)
+    // Specjalny Sum — ulepszony model proceduralny (bez zewnętrznych assets):
+    // szeroka, spłaszczona głowa, marmurkowy grzbiet, jasny brzuch, płetwy z promieniami i wygięte wąsy
     if (name === 'Sum') {
-      // Ogon z promieniami
-      drawTail(3.2, 7.6, 9.4, 7.4, fin, true);
-      rect(0.8, 5.2, 4.2, 4.8, outline);
-      rect(1.2, 5.6, 3.6, 4.0, body);
-      // Płetwa grzbietowa i długa płetwa odbytowa
-      rect(8.2, 2.1, 8.8, 2.4, outline);
-      rect(8.7, 2.5, 7.8, 1.5, fin);
-      rect(4.2, 10.7, 13.2, 2.3, outline);
-      rect(4.7, 11.0, 12.2, 1.5, fin);
-      // Spójny korpus i głowa suma w profilu (bez podziału na "twarz")
-      drawPixelEllipse(13.5, 7.6, 11.5, 4.4, (x, y, dx, dy) => {
-        if (dy > 0.48) return belly;
-        if (!locked && ((Math.floor(x * 0.6) + Math.floor(y * 0.8)) % 4 === 0) && dy < 0.1) return stripe;
-        return body;
+      // Ogon lekko zaokrąglony z promieniami
+      drawTail(3.0, 7.6, 10.2, 7.6, fin, true);
+      rect(0.7, 5.2, 3.8, 4.7, outline);
+      rect(1.1, 5.6, 3.2, 3.9, locked ? fin : '#454f57');
+
+      // Mała płetwa grzbietowa i tłuszczowa
+      rect(10.8, 2.2, 3.2, 1.8, outline);
+      rect(11.2, 2.5, 2.4, 1.2, locked ? fin : '#4b565f');
+      rect(15.2, 2.8, 2.8, 1.4, outline);
+      rect(15.5, 3.0, 2.2, 0.9, locked ? fin : '#54606a');
+
+      // Bardzo długa płetwa odbytowa z promieniami
+      rect(4.0, 10.6, 16.4, 2.3, outline);
+      rect(4.5, 10.9, 15.4, 1.5, locked ? fin : '#5b6770');
+      if (!locked) {
+        for (let rxp = 5.2; rxp < 19.6; rxp += 1.25) {
+          rect(rxp, 10.9, 0.45, 1.5, '#2b3137');
+        }
+      }
+
+      // Korpus z marmurkowym wzorem i płynnym przejściem do jasnego brzucha
+      drawPixelEllipse(13.2, 7.5, 11.7, 4.3, (x, y, dx, dy) => {
+        if (dy > 0.54) return locked ? belly : '#ccd3d8';
+        if (dy > 0.24) return locked ? body : '#76818a';
+        if (!locked) {
+          const wave = Math.sin(x * 0.62) * Math.cos(y * 1.15) + Math.sin((x * 0.35 + y * 0.85)) * 0.65;
+          if (wave > 0.58) return '#22272c';
+          if (wave < -0.52) return '#58646e';
+        }
+        return locked ? body : '#3c454d';
       });
-      drawPixelEllipse(21.8, 7.8, 5.6, 4.3, (x, y, dx, dy) => dy > 0.52 ? belly : body);
-      // Szeroki pysk suma z przodu
-      rect(25.8, 6.2, 2.2, 3.4, outline);
-      rect(25.8, 6.6, 1.6, 2.6, body);
-      rect(26.4, 8.6, 1.8, 0.9, belly);
-      // Długie wąsy (górny i dolny)
-      rect(26.6, 6.4, 6.4, 1.15, outline);
-      rect(26.9, 6.65, 5.9, 0.65, '#68737d');
-      rect(26.2, 8.9, 5.6, 1.1, outline);
-      rect(26.5, 9.15, 5.1, 0.6, '#87939e');
-      rect(24.2, 10.3, 3.6, 0.95, outline);
-      rect(24.5, 10.5, 3.1, 0.5, '#68737d');
-      // Skrzela i jedno małe oko z boku głowy (brak "ludzkiej twarzy")
-      drawGill(19.6, 5.5, 4.4);
-      rect(23.5, 5.5, 2.2, 2.2, outline);
-      rect(23.9, 5.9, 1.4, 1.4, '#ffe066');
-      rect(24.3, 6.3, 0.7, 0.7, '#111111');
+
+      // Szeroka, spłaszczona głowa suma
+      drawPixelEllipse(21.6, 7.9, 6.1, 4.4, (x, y, dx, dy) => {
+        if (dy > 0.56) return locked ? belly : '#c8cfd4';
+        if (dy > 0.20) return locked ? body : '#6b767f';
+        if (!locked && ((Math.floor(x * 0.65 + y * 0.95) % 5) === 0)) return '#262c32';
+        return locked ? body : '#3c454d';
+      });
+
+      // Pysk: wysunięta dolna szczęka i ciemny kącik pyska
+      rect(25.9, 6.5, 2.0, 2.7, outline);
+      rect(26.0, 6.8, 1.3, 1.7, locked ? body : '#4e5862');
+      rect(26.4, 8.6, 2.0, 1.0, outline);
+      rect(26.5, 8.8, 1.6, 0.6, locked ? belly : '#bcc4ca');
+
+      // Dwa długie, płynnie wygięte wąsy czuciowe (górny lekko uniesiony, dolny opadający)
+      const upperBarb = [
+        [26.2, 6.6], [25.2, 5.7], [24.0, 4.9], [22.6, 4.3], [21.1, 4.0]
+      ];
+      upperBarb.forEach(([bx, by], idx) => {
+        const sz = Math.max(0.55, 1.15 - idx * 0.14);
+        rect(bx - 0.2, by - 0.2, sz + 0.4, sz + 0.4, outline);
+        rect(bx, by, sz, sz * 0.85, locked ? fin : '#76828c');
+      });
+
+      const lowerBarb = [
+        [26.9, 7.6], [28.2, 8.1], [29.4, 8.9], [30.5, 10.0], [31.5, 11.3], [32.3, 12.6]
+      ];
+      lowerBarb.forEach(([bx, by], idx) => {
+        const sz = Math.max(0.65, 1.4 - idx * 0.13);
+        rect(bx - 0.2, by - 0.2, sz + 0.4, sz + 0.4, outline);
+        rect(bx, by, sz, sz * 0.85, locked ? fin : '#6e7882');
+      });
+
+      // Krótsze wąsy podbródkowe (4 sztuki)
+      const subBarbs = [
+        [25.7, 9.7], [26.6, 10.5], [27.5, 11.2],
+        [24.3, 10.0], [25.0, 10.8], [25.7, 11.5]
+      ];
+      subBarbs.forEach(([bx, by]) => {
+        rect(bx, by, 0.85, 0.85, locked ? fin : '#4e5760');
+      });
+
+      // Skrzela i małe, realistyczne oko
+      drawGill(19.5, 5.6, 4.3);
+      drawEye(23.7, 6.1, '#8c969f', 0.65);
       return;
     }
 
