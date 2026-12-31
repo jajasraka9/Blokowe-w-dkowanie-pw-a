@@ -1035,6 +1035,231 @@
     }
   }
 
+
+  /* Ekran tytułowy (Start) */
+  #title-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    background: #131b24;
+    overflow: hidden;
+  }
+  .title-top-bar {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 18px 14px 12px 14px;
+    background: linear-gradient(180deg, rgba(12,18,26,0.92), rgba(12,18,26,0.45));
+    border-bottom: 4px solid #111;
+  }
+  .title-logo {
+    margin: 0;
+    font-size: clamp(26px, 5vw, 48px);
+    color: #ffe066;
+    text-shadow: 4px 4px 0 #111, 0 0 18px rgba(255, 224, 102, 0.25);
+    letter-spacing: 2px;
+  }
+  .title-sub {
+    margin-top: 4px;
+    font-size: clamp(12px, 2vw, 15px);
+    color: #a8d8ff;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .title-body {
+    flex: 1;
+    display: flex;
+    position: relative;
+    min-height: 0;
+  }
+  .title-left {
+    width: min(36%, 340px);
+    min-width: 220px;
+    background: rgba(20, 26, 34, 0.94);
+    border-right: 5px solid #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    z-index: 2;
+    box-shadow: 6px 0 24px rgba(0,0,0,0.45);
+  }
+  #btn-start-play {
+    width: 100%;
+    max-width: 240px;
+    padding: 18px 20px;
+    font-family: var(--font-pixel);
+    font-size: clamp(20px, 3vw, 26px);
+    font-weight: bold;
+    color: #fff;
+    background: #2ecc71;
+    border: 5px solid #111;
+    box-shadow: 0 7px 0 #111, inset 0 4px 0 rgba(255,255,255,0.3);
+    text-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+  #btn-start-play:active {
+    transform: translateY(4px);
+    box-shadow: 0 3px 0 #111;
+  }
+  .title-hint {
+    font-size: 12px;
+    color: #cfd6e0;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .title-right {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #1b2c3b;
+  }
+  #titleLakeCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* Ekran wyboru 3 slotów zapisu */
+  #save-slots-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 125;
+    background: rgba(10, 14, 20, 0.94);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .slots-card {
+    background: #252830;
+    border: 5px solid #111;
+    box-shadow: 0 12px 0 rgba(0,0,0,0.7), inset 0 4px 0 rgba(255,255,255,0.12);
+    width: min(95vw, 760px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slots-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1b1d24;
+    border-bottom: 4px solid #111;
+  }
+  .slots-header h2 {
+    margin: 0;
+    color: #ffe066;
+    font-size: clamp(18px, 3vw, 24px);
+    text-shadow: 2px 2px 0 #000;
+  }
+  #btn-back-to-title {
+    background: #4a90e2;
+    color: #fff;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 13px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .slots-grid {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .slot-item {
+    background: #1a1c22;
+    border: 4px solid #3a3f4a;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.15s;
+  }
+  .slot-item:hover {
+    border-color: #ffe066;
+  }
+  .slot-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: #ffe066;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .slot-info {
+    font-size: 12px;
+    color: #cfd6e0;
+    line-height: 1.6;
+  }
+  .slot-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slot-play-btn {
+    width: 100%;
+    padding: 11px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 14px;
+    color: #fff;
+    background: #2ecc71;
+    border: 3px solid #111;
+    box-shadow: 0 3px 0 #111;
+    cursor: pointer;
+  }
+  .slot-del-btn {
+    width: 100%;
+    padding: 6px;
+    font-family: var(--font-pixel);
+    font-weight: bold;
+    font-size: 11px;
+    color: #ff9a9a;
+    background: #2b1d1d;
+    border: 2px solid #592626;
+    cursor: pointer;
+  }
+
+  /* Kłódka na mapie dla Morza */
+  .zone-card.locked {
+    opacity: 0.72;
+    border-color: #555;
+    filter: grayscale(0.35);
+    position: relative;
+  }
+  .zone-card.locked .zone-tag {
+    color: #ff7675;
+  }
+
+  @media (max-width: 700px) {
+    .title-body {
+      flex-direction: column-reverse;
+    }
+    .title-left {
+      width: 100%;
+      min-width: 0;
+      border-right: none;
+      border-top: 5px solid #111;
+      padding: 16px;
+      gap: 10px;
+    }
+    #btn-start-play {
+      padding: 14px 18px;
+    }
+  }
+
 </style>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#2163a8">
@@ -1048,6 +1273,37 @@ window.addEventListener('error', function(e) {
 });
 </script>
 
+
+
+<!-- Ekran tytułowy (Start) -->
+<div id="title-screen">
+  <div class="title-top-bar">
+    <h1 class="title-logo">BLOKOWE WĘDKOWANIE</h1>
+    <div class="title-sub">Jezioro · Lód · Morze (od 5. poziomu)</div>
+  </div>
+  <div class="title-body">
+    <div class="title-left">
+      <button id="btn-start-play">GRAJ</button>
+      <div class="title-hint">
+        Wybierz 1 z 3 slotów zapisu i rozpocznij swoją wędkarską przygodę!
+      </div>
+    </div>
+    <div class="title-right">
+      <canvas id="titleLakeCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Ekran wyboru 3 slotów zapisu -->
+<div id="save-slots-screen">
+  <div class="slots-card">
+    <div class="slots-header">
+      <h2>WYBIERZ SLOT ZAPISU</h2>
+      <button id="btn-back-to-title">WRÓĆ</button>
+    </div>
+    <div id="slots-grid" class="slots-grid"></div>
+  </div>
+</div>
 
 <div id="game-container">
   <canvas id="gameCanvas"></canvas>
@@ -1065,6 +1321,7 @@ window.addEventListener('error', function(e) {
     </div>
     <div id="status-banner" class="hud-box">Naciśnij ZARZUĆ</div>
     <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; justify-content:flex-end;">
+      <button id="slots-toggle" title="Zmień slot zapisu" style="pointer-events:auto;cursor:pointer;background:var(--ui-bg);border:3px solid var(--ui-border);color:#a8d8ff;padding:8px 12px;font-family:var(--font-pixel);font-weight:bold;font-size:clamp(12px,2vw,15px);box-shadow:0 4px 0 rgba(0,0,0,0.5);white-space:nowrap;">💾 SLOT <span id="hud-slot-num">1</span></button>
       <button id="shop-toggle" title="Sklep i wymiana punktów">🛒 SKLEP</button>
       <button id="index-toggle" title="Indeks ryb">📖 INDEKS</button>
       <button id="sound-toggle" title="Włącz/wyłącz dźwięk">🔊</button>
@@ -1781,11 +2038,13 @@ window.addEventListener('error', function(e) {
     }
   ];
 
-  const ECON_STORAGE_KEY = 'blokowe_wedkowanie_econ_v1';
+  let activeSaveSlot = 1;
+  const SLOT_ECON_KEY = (s) => `blokowe_wedkowanie_slot_${s}_econ_v1`;
+  const SLOT_INDEX_KEY = (s) => `blokowe_wedkowanie_slot_${s}_index_v1`;
   function loadEconomy() {
     const fallback = { points: 0, money: 0, level: 1, xp: 0, ownedRods: ['bamboo'], equippedRod: 'bamboo' };
     try {
-      const raw = localStorage.getItem(ECON_STORAGE_KEY);
+      const raw = localStorage.getItem(SLOT_ECON_KEY(activeSaveSlot));
       if (!raw) return fallback;
       const parsed = JSON.parse(raw);
       return {
@@ -1802,7 +2061,7 @@ window.addEventListener('error', function(e) {
   }
   function saveEconomy() {
     try {
-      localStorage.setItem(ECON_STORAGE_KEY, JSON.stringify(econData));
+      localStorage.setItem(SLOT_ECON_KEY(activeSaveSlot), JSON.stringify(econData));
     } catch (_) {}
   }
 
@@ -1904,7 +2163,7 @@ window.addEventListener('error', function(e) {
       base[sp.name] = { count: 0, maxLen: 0, maxWeight: 0, totalPoints: 0 };
     });
     try {
-      const raw = localStorage.getItem(INDEX_STORAGE_KEY);
+      const raw = localStorage.getItem(SLOT_INDEX_KEY(activeSaveSlot));
       if (!raw) return base;
       const parsed = JSON.parse(raw);
       [...FISH_SPECIES, ...SEA_FISH_SPECIES].forEach(sp => {
@@ -1918,7 +2177,7 @@ window.addEventListener('error', function(e) {
 
   function saveFishIndex() {
     try {
-      localStorage.setItem(INDEX_STORAGE_KEY, JSON.stringify(fishIndexData));
+      localStorage.setItem(SLOT_INDEX_KEY(activeSaveSlot), JSON.stringify(fishIndexData));
     } catch (_) {}
   }
 
@@ -2207,6 +2466,7 @@ window.addEventListener('error', function(e) {
     if (state !== STATE.CAUGHT || !currentFish) return;
     fishCaught++;
     econData.points += currentFish.points;
+    econData.fishCaught = fishCaught;
     saveEconomy();
     recordFishInIndex(currentFish);
     fishCountEl.textContent = fishCaught;
@@ -3730,8 +3990,34 @@ window.addEventListener('error', function(e) {
   }
 
   const zoneTagSea = document.getElementById('zone-tag-sea');
+  function isSeaUnlocked() {
+    return (econData.level || 1) >= 5;
+  }
+
+  function updateSeaLockUI() {
+    const seaCard = document.querySelector('.zone-card[data-zone="sea"]');
+    if (!seaCard) return;
+    const unlocked = isSeaUnlocked();
+    seaCard.classList.toggle('locked', !unlocked);
+    const titleEl = seaCard.querySelector('.zone-title');
+    if (titleEl) {
+      titleEl.textContent = unlocked ? '🏖️ Morze (Plaża)' : '🔒 Morze (Plaża)';
+    }
+    if (zoneTagSea) {
+      zoneTagSea.textContent = unlocked
+        ? (currentZone === 'sea' ? 'AKTYWNE ŁOWISKO' : 'PRZEJDŹ NAD MORZE')
+        : 'OD 5 POZIOMU';
+    }
+  }
+
   function switchZone(zone) {
     if (zone !== 'lake' && zone !== 'ice' && zone !== 'sea') return;
+    if (zone === 'sea' && !isSeaUnlocked()) {
+      setStatus('🔒 Morze odblokowuje się na 5 poziomie! (Masz LVL ' + econData.level + ')', '#ff7675');
+      playFailSound();
+      updateSeaLockUI();
+      return;
+    }
     if (state !== STATE.IDLE && state !== STATE.ESCAPED) {
       resetToIdle();
     }
@@ -3755,6 +4041,7 @@ window.addEventListener('error', function(e) {
   }
 
   mapToggle.addEventListener('click', () => {
+    updateSeaLockUI();
     drawMinimap();
     mapModal.style.display = 'flex';
   });
@@ -3768,6 +4055,295 @@ window.addEventListener('error', function(e) {
     card.addEventListener('click', () => switchZone(card.dataset.zone));
   });
 
+
+  // =========================================================
+  // 10. EKRAN TYTUŁOWY, FIZYKA WODY W LESIE I 3 SLOTY ZAPISU
+  // =========================================================
+  const titleScreen = document.getElementById('title-screen');
+  const saveSlotsScreen = document.getElementById('save-slots-screen');
+  const btnStartPlay = document.getElementById('btn-start-play');
+  const btnBackToTitle = document.getElementById('btn-back-to-title');
+  const slotsGrid = document.getElementById('slots-grid');
+  const slotsToggle = document.getElementById('slots-toggle');
+  const hudSlotNum = document.getElementById('hud-slot-num');
+  const titleLakeCanvas = document.getElementById('titleLakeCanvas');
+
+  function getSlotSummary(slotNum) {
+    try {
+      const rawEcon = localStorage.getItem(SLOT_ECON_KEY(slotNum));
+      if (!rawEcon) return null;
+      const e = JSON.parse(rawEcon);
+      const rawIdx = localStorage.getItem(SLOT_INDEX_KEY(slotNum));
+      let caughtTotal = 0;
+      let discovered = 0;
+      if (rawIdx) {
+        const idxObj = JSON.parse(rawIdx);
+        Object.values(idxObj).forEach(v => {
+          if (v && v.count > 0) {
+            discovered++;
+            caughtTotal += v.count;
+          }
+        });
+      }
+      return {
+        level: Math.max(1, Number(e.level) || 1),
+        points: Math.max(0, Number(e.points) || 0),
+        money: Math.max(0, Number(e.money) || 0),
+        rod: (ALL_RODS.find(r => r.id === e.equippedRod) || FISHING_RODS[0]).name,
+        caughtTotal,
+        discovered
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderSaveSlots() {
+    if (!slotsGrid) return;
+    slotsGrid.innerHTML = '';
+    for (let s = 1; s <= 3; s++) {
+      const summary = getSlotSummary(s);
+      const card = document.createElement('div');
+      card.className = 'slot-item';
+      if (summary) {
+        card.innerHTML = `
+          <div>
+            <div class="slot-title">SLOT ${s} ${s === activeSaveSlot && titleScreen.style.display === 'none' ? '· (AKTYWNY)' : ''}</div>
+            <div class="slot-info">
+              Poziom: <b style="color:#ffe066;">LVL ${summary.level}</b><br>
+              Punkty: <b>${summary.points} PKT</b> · Kasa: <b style="color:#7bed9f;">$${summary.money}</b><br>
+              Złowione: <b>${summary.caughtTotal}</b> · Gatunki: <b>${summary.discovered}</b><br>
+              Wędka: <span style="color:#a8d8ff;">${summary.rod}</span>
+            </div>
+          </div>
+          <div class="slot-actions">
+            <button class="slot-play-btn" data-slot="${s}">KONTYNUUJ (SLOT ${s})</button>
+            <button class="slot-del-btn" data-del="${s}">Usuń zapis</button>
+          </div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div>
+            <div class="slot-title">SLOT ${s} — PUSTY</div>
+            <div class="slot-info">
+              Nowa wędkarska historia.<br>
+              Zaczniesz od 1 poziomu nad jeziorem z wędką bambusową.
+            </div>
+          </div>
+          <div class="slot-actions">
+            <button class="slot-play-btn" data-slot="${s}" style="background:#4a90e2;">NOWA GRA (SLOT ${s})</button>
+          </div>
+        `;
+      }
+      slotsGrid.appendChild(card);
+    }
+
+    slotsGrid.querySelectorAll('.slot-play-btn').forEach(btn => {
+      btn.addEventListener('click', () => loadSlotAndPlay(Number(btn.dataset.slot)));
+    });
+    slotsGrid.querySelectorAll('.slot-del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const s = Number(btn.dataset.del);
+        localStorage.removeItem(SLOT_ECON_KEY(s));
+        localStorage.removeItem(SLOT_INDEX_KEY(s));
+        renderSaveSlots();
+      });
+    });
+  }
+
+  function loadSlotAndPlay(slotNum) {
+    activeSaveSlot = slotNum;
+    if (hudSlotNum) hudSlotNum.textContent = slotNum;
+    econData = loadEconomy();
+    fishIndexData = loadFishIndex();
+    fishCaught = 0;
+    Object.values(fishIndexData).forEach(v => { fishCaught += (v && v.count) || 0; });
+    fishCountEl.textContent = fishCaught;
+    updateEconomyHUD();
+    updateSeaLockUI();
+    if (currentZone === 'sea' && !isSeaUnlocked()) {
+      currentZone = 'lake';
+    }
+    resetToIdle();
+    titleScreen.style.display = 'none';
+    saveSlotsScreen.style.display = 'none';
+    scheduleResize();
+  }
+
+  if (btnStartPlay) {
+    btnStartPlay.addEventListener('click', () => {
+      renderSaveSlots();
+      saveSlotsScreen.style.display = 'flex';
+    });
+  }
+  if (btnBackToTitle) {
+    btnBackToTitle.addEventListener('click', () => {
+      saveSlotsScreen.style.display = 'none';
+    });
+  }
+  if (slotsToggle) {
+    slotsToggle.addEventListener('click', () => {
+      renderSaveSlots();
+      saveSlotsScreen.style.display = 'flex';
+    });
+  }
+
+  // Animowane jezioro w lesie z prostą fizyką fal (1D spring-wave simulation)
+  const WAVE_POINTS = 48;
+  const waveY = new Array(WAVE_POINTS).fill(0);
+  const waveV = new Array(WAVE_POINTS).fill(0);
+  let titleTime = 0;
+  let titleDropTimer = 1.2;
+  let titleFishSplash = null;
+
+  function resizeTitleCanvas() {
+    if (!titleLakeCanvas) return;
+    const rect = titleLakeCanvas.parentElement.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    if (titleLakeCanvas.width !== w || titleLakeCanvas.height !== h) {
+      titleLakeCanvas.width = w;
+      titleLakeCanvas.height = h;
+    }
+  }
+
+  function stepTitleWater(dt) {
+    const k = 0.045;
+    const damp = 0.03;
+    const spread = 0.22;
+    for (let i = 0; i < WAVE_POINTS; i++) {
+      const accel = -k * waveY[i] - damp * waveV[i];
+      waveV[i] += accel;
+      waveY[i] += waveV[i];
+    }
+    const leftD = new Array(WAVE_POINTS).fill(0);
+    const rightD = new Array(WAVE_POINTS).fill(0);
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < WAVE_POINTS; i++) {
+        if (i > 0) {
+          leftD[i] = spread * (waveY[i] - waveY[i - 1]);
+          waveV[i - 1] += leftD[i];
+        }
+        if (i < WAVE_POINTS - 1) {
+          rightD[i] = spread * (waveY[i] - waveY[i + 1]);
+          waveV[i + 1] += rightD[i];
+        }
+      }
+      for (let i = 0; i < WAVE_POINTS; i++) {
+        if (i > 0) waveY[i - 1] += leftD[i];
+        if (i < WAVE_POINTS - 1) waveY[i + 1] += rightD[i];
+      }
+    }
+    titleTime += dt;
+    titleDropTimer -= dt;
+    if (titleDropTimer <= 0) {
+      const idx = 6 + Math.floor(Math.random() * (WAVE_POINTS - 12));
+      waveV[idx] += 9 + Math.random() * 8;
+      titleFishSplash = { idx, life: 0.7 };
+      titleDropTimer = 1.6 + Math.random() * 1.8;
+    }
+    // Delikatny wiatr na tafli
+    for (let i = 0; i < WAVE_POINTS; i++) {
+      waveY[i] += Math.sin(titleTime * 2.2 + i * 0.45) * 0.14;
+    }
+    if (titleFishSplash) {
+      titleFishSplash.life -= dt;
+      if (titleFishSplash.life <= 0) titleFishSplash = null;
+    }
+  }
+
+  function renderTitleLake() {
+    if (!titleScreen || titleScreen.style.display === 'none' || !titleLakeCanvas) {
+      requestAnimationFrame(renderTitleLake);
+      return;
+    }
+    resizeTitleCanvas();
+    stepTitleWater(0.016);
+    const tctx = titleLakeCanvas.getContext('2d');
+    const w = titleLakeCanvas.width;
+    const h = titleLakeCanvas.height;
+    const horizon = Math.floor(h * 0.50);
+
+    // Niebo i słońce
+    tctx.fillStyle = '#4c8ed9';
+    tctx.fillRect(0, 0, w, horizon);
+    tctx.fillStyle = '#73b3f0';
+    tctx.fillRect(0, Math.floor(horizon * 0.45), w, horizon);
+    tctx.fillStyle = '#a3d5fa';
+    tctx.fillRect(0, Math.floor(horizon * 0.78), w, horizon);
+    tctx.fillStyle = '#fff5b8';
+    tctx.fillRect(Math.floor(w * 0.72), Math.floor(h * 0.12), 54, 54);
+    tctx.fillStyle = '#ffe066';
+    tctx.fillRect(Math.floor(w * 0.72) + 6, Math.floor(h * 0.12) + 6, 42, 42);
+
+    // Las w tle (pas trawy i drzewa blokowe)
+    tctx.fillStyle = '#38702a';
+    tctx.fillRect(0, horizon - 14, w, 24);
+    const treeCount = Math.max(6, Math.floor(w / 62));
+    for (let i = 0; i < treeCount; i++) {
+      const tx = Math.floor((i + 0.5) * (w / treeCount));
+      const sc = 0.75 + (i % 3) * 0.18;
+      const th = Math.floor(42 * sc);
+      tctx.fillStyle = '#5c3c22';
+      tctx.fillRect(tx - 6, horizon - th, 12, th);
+      tctx.fillStyle = '#1f4f26';
+      tctx.fillRect(tx - Math.floor(26 * sc), horizon - th - 14, Math.floor(52 * sc), 22);
+      tctx.fillStyle = '#2d6e34';
+      tctx.fillRect(tx - Math.floor(20 * sc), horizon - th - 32, Math.floor(40 * sc), 20);
+      tctx.fillStyle = '#3c8c42';
+      tctx.fillRect(tx - Math.floor(12 * sc), horizon - th - 48, Math.floor(24 * sc), 18);
+    }
+
+    // Dynamiczna powierzchnia wody (fizyka fal)
+    tctx.fillStyle = '#195a94';
+    tctx.beginPath();
+    tctx.moveTo(0, h);
+    for (let i = 0; i < WAVE_POINTS; i++) {
+      const x = (i / (WAVE_POINTS - 1)) * w;
+      const y = horizon + 6 + waveY[i];
+      tctx.lineTo(x, y);
+    }
+    tctx.lineTo(w, h);
+    tctx.closePath();
+    tctx.fill();
+
+    // Jasna linia refleksu / piany na grzbiecie fali
+    tctx.strokeStyle = 'rgba(200, 240, 255, 0.85)';
+    tctx.lineWidth = 4;
+    tctx.beginPath();
+    for (let i = 0; i < WAVE_POINTS; i++) {
+      const x = (i / (WAVE_POINTS - 1)) * w;
+      const y = horizon + 6 + waveY[i];
+      if (i === 0) tctx.moveTo(x, y);
+      else tctx.lineTo(x, y);
+    }
+    tctx.stroke();
+
+    // Odbicia światła pod wodą
+    for (let r = 0; r < 6; r++) {
+      const ry = horizon + 28 + r * ((h - horizon) / 7);
+      const off = Math.sin(titleTime * 2 + r) * 20;
+      tctx.fillStyle = 'rgba(130, 210, 255, 0.22)';
+      for (let x = -40; x < w + 40; x += 90) {
+        tctx.fillRect(x + off, ry, 44, 5);
+      }
+    }
+
+    // Chlupnięcie ryby na tafli
+    if (titleFishSplash) {
+      const sx = (titleFishSplash.idx / (WAVE_POINTS - 1)) * w;
+      const sy = horizon + 6 + waveY[titleFishSplash.idx];
+      const a = Math.max(0, titleFishSplash.life / 0.7);
+      tctx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(2)})`;
+      tctx.fillRect(sx - 10 * (1 - a), sy - 22 * a, 6, 6);
+      tctx.fillRect(sx + 10 * (1 - a), sy - 18 * a, 6, 6);
+    }
+
+    requestAnimationFrame(renderTitleLake);
+  }
+  requestAnimationFrame(renderTitleLake);
+
+  updateSeaLockUI();
   drawMinimap();
   // Start gry
   updateEconomyHUD();

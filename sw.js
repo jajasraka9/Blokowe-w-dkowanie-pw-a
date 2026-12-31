@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blokowe-wedkowanie-v20-fix16';
+const CACHE_NAME = 'blokowe-wedkowanie-v20-fix17';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => Promise.allSettled(ASSETS.map((url) => cache.add(url)))));
